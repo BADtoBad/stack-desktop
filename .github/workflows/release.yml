@@ -22,18 +22,27 @@ jobs:
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then test "$GITHUB_REF_NAME" = "v$version"; fi
           rustup target add aarch64-apple-darwin x86_64-apple-darwin
           npm ci
-      - name: Build both editions
+      - name: Build the standard macOS app
         env:
           UNIVERSAL: '1'
-          SKIP_ZIP: '1'
+          WITH_DEMO: '0'
         run: |
+          set -euo pipefail
+          version=$(plutil -extract version raw src-tauri/tauri.conf.json)
           bash scripts/package-studio.sh "$PWD/release/standard"
-          WITH_DEMO=1 bash scripts/package-studio.sh "$PWD/release/demo"
-          bash scripts/release-archives.sh
+          app="release/standard/Stack Studio.app"
+          test ! -e "$app/Contents/Resources/Demo Library"
+          codesign --verify --deep --strict "$app"
+          mkdir -p release/assets
+          archive="release/assets/Stack-Studio-$version-macOS.zip"
+          mv "release/standard/Stack Studio.zip" "$archive"
+          unzip -tq "$archive"
+          echo "archive=$archive" >> "$GITHUB_OUTPUT"
+        id: standard
       - uses: actions/upload-artifact@v4
         with:
           name: macos-release
-          path: release/assets/
+          path: ${{ steps.standard.outputs.archive }}
           if-no-files-found: error
   publish:
     if: github.ref_type == 'tag'
@@ -52,4 +61,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sed "s|(docs/screenshots/|(https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_REF_NAME/docs/screenshots/|g" RELEASE.md > notes.md
-          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Stack Studio $GITHUB_REF_NAME" --notes-file notes.md assets/*
+          archive="assets/Stack-Studio-${GITHUB_REF_NAME#v}-macOS.zip"
+          test -s "$archive"
+          printf '\nSHA-256  \n`%s`\n' "$(sha256sum "$archive" | cut -d' ' -f1)" >> notes.md
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Stack Studio $GITHUB_REF_NAME" --notes-file notes.md "$archive"

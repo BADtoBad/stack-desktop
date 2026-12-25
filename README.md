@@ -2,15 +2,15 @@
 
 A local sound library for macOS. Find a transition, listen from any point in the waveform, and drag the sound into your timeline. Organize the same file in several collections without moving it on disk.
 
-**1.0.46** · macOS 13 or later · Apple silicon and Intel · [Try the demo](#try-studio-sounds) · [Build from source](#build-from-source) · [MCP setup](#connect-an-mcp-client)
+**1.0.46** · macOS 13 or later · Apple silicon and Intel · [macOS releases](https://github.com/BADtoBad/stack-desktop/releases) · [Build from source](#build-from-source) · [MCP setup](#connect-an-mcp-client)
 
 ![All sounds in light and dark themes, split diagonally across the orange playback waveform](docs/screenshots/all-sounds.jpg)
 
 *The screenshots pair the light and dark themes with an orange accent. Select your theme in Settings.*
 
-## Try Studio Sounds
+## Explore Studio Sounds
 
-The **Demo** build starts in English on a fresh profile and adds 96 original stereo WAVs across 12 illustrated packs. The **Standard** build starts empty. Both builds use the same local library. The demo skips automatic import when folders, sounds or collections already exist.
+The release contains only the standard app. The screenshots show a sample library you can [build locally](#build-from-source). The **Demo** build starts in English on a fresh profile and adds 96 original stereo WAVs across 12 illustrated packs. The **Standard** build starts empty. Both builds use the same local library. The demo skips automatic import when folders, sounds or collections already exist.
 
 ![Stack Studio pack browser in light and dark themes with orange accents](docs/screenshots/packs.jpg)
 
@@ -18,7 +18,7 @@ The **Demo** build starts in English on a fresh profile and adds 96 original ste
 2. Select **Film & Motion** to browse 32 sounds from two collections. Type `motion` and select **Motion** and **Whoosh** to narrow the list to eight sounds.
 3. Clear the filters, choose **All sounds** and select **Loop**. Preview a Night Shift loop, then choose **Edit** to experiment with its tempo.
 
-Already have a library? Extract the standalone **Studio Sounds** archive and add the top-level folder with **Add folder**. This imports audio and covers. Automatic tags and nested collections are part of the fresh demo setup only.
+Already have a library? Generate **Studio Sounds** using the instructions below and select the generated directory with **Add folder**. This imports audio and covers. Automatic tags and nested collections are part of the fresh demo setup only.
 
 ## Preview before you place a sound
 

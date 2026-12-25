@@ -4,16 +4,11 @@ Browse packs by cover, narrow a search with multiple tags and preview a sound fr
 
 ![All sounds in light and dark themes, split diagonally across the orange playback waveform](docs/screenshots/all-sounds.jpg)
 
-## Choose a download
+## Install on macOS
 
-| Archive | Contents |
-| --- | --- |
-| Stack-Studio-1.0.46-macOS.zip | Standard app for a new or existing library |
-| Stack-Studio-1.0.46-Demo-macOS.zip | App with a first-run English demo for an empty library |
-| Studio-Sounds-1.0.46.zip | 96 WAV files, 12 covers and a JSON catalog, without the app |
-| SHA256SUMS.txt | Checksums for the three archives |
+Download **Stack-Studio-1.0.46-macOS.zip** and move **Stack Studio.app** to Applications. Quit any running version before replacing it. A new installation starts with an empty library. Use **Add folder** to index your audio.
 
-Both apps support macOS 13 or later on Apple silicon and Intel. They are ad hoc signed and have not been notarized. Quit the previous version before replacing it. The two editions share a library and should not run side by side in the same user profile.
+Requires macOS 13 or later on Apple silicon or Intel. The app is ad hoc signed and has not been notarized by Apple.
 
 ## See it in action
 
