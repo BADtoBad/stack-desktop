@@ -1,3 +1,6 @@
+pub mod artwork;
+mod splice_art;
+pub(crate) mod catalog;
 pub mod asset_commands;
 pub mod drag_commands;
 pub mod library_commands;

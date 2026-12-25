@@ -1,5 +1,7 @@
 export function formatDuration(ms: number | null): string {
   if (!ms || ms < 0) return '--';
+  if (ms < 100) return Math.round(ms) + 'ms';
+  if (ms < 10000) return (ms / 1000).toFixed(2) + 's';
   const total = Math.floor(ms / 1000);
   const m = Math.floor(total / 60);
   const s = total % 60;
@@ -45,5 +47,6 @@ export function formatProjectDate(unixSeconds: number | null | undefined): strin
   if (!unixSeconds) return '--';
   const d = new Date(unixSeconds * 1000);
   if (Number.isNaN(d.getTime())) return '--';
+  if (document.documentElement.lang === 'zh-CN') return d.toLocaleDateString('zh-CN');
   return `${MONTHS_SHORT[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
 }

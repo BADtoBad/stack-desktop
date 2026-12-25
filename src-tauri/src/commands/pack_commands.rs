@@ -32,7 +32,7 @@ fn stack_dir(pack_root: &Path) -> PathBuf {
     pack_root.join(STACK_DIR)
 }
 
-fn find_user_cover(pack_root: &Path) -> Option<PathBuf> {
+pub(super) fn find_user_cover(pack_root: &Path) -> Option<PathBuf> {
     let dir = stack_dir(pack_root);
     for ext in ARTWORK_EXTS {
         let candidate = dir.join(format!("cover.{}", ext));

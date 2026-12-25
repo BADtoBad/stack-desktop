@@ -11,7 +11,7 @@ src-tauri/gen
 
 # macOS
 .DS_Store
-Icon*
+Icon[[:cntrl:]]
 
 # Editor
 .vscode/*
@@ -30,3 +30,12 @@ AGENTS.md
 # Local research / outreach notes
 research/
 .updater-keys/
+/release/
+
+# Local setup and handoff notes
+/.codex/
+/在新电脑上开发.md
+/项目交接与对话摘要.md
+*.tsbuildinfo
+/vite.config.d.ts
+/vite.config.js

@@ -1,3 +1,4 @@
+import { tr } from '../studio/i18n';
 import { useMemo, useState, useCallback } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { usePacks, packQueryKeys } from '../hooks/usePacks';
@@ -158,24 +159,24 @@ export function PackPage() {
     <div className="flex min-h-0 flex-1 flex-col">
       {/* Header */}
       <div className="flex h-14 shrink-0 items-center border-b border-gray-700 px-6">
-        <h2 className="text-lg font-bold text-stack-white">Packs</h2>
+        <h2 className="text-lg font-bold text-stack-white">{tr("Packs")}</h2>
         {scanProgress.isScanning && (
           <div className="mono ml-4 text-xs text-stack-fire">
-            Indexing {scanProgress.indexed.toLocaleString()} / {scanProgress.total.toLocaleString()}
+            {tr("Indexing")} {scanProgress.indexed.toLocaleString()} / {scanProgress.total.toLocaleString()}
           </div>
         )}
         <div className="mono ml-auto text-xs text-gray-400">
-          {sorted.length.toLocaleString()} {sorted.length === 1 ? 'pack' : 'packs'}
+          {sorted.length.toLocaleString()} {sorted.length === 1 ? tr('pack') : tr("packs")}
         </div>
       </div>
 
       {/* Grid */}
       <div className="min-h-0 flex-1 overflow-auto p-6">
         {isLoading ? (
-          <div className="flex h-full items-center justify-center text-gray-500">Loading…</div>
+          <div className="flex h-full items-center justify-center text-gray-500">{tr("Loading…")}</div>
         ) : sorted.length === 0 ? (
           <div className="flex h-full items-center justify-center text-gray-500">
-            No packs yet. Add a folder to start indexing.
+            {tr("No packs yet. Add a folder to start indexing.")}
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
@@ -235,7 +236,7 @@ export function PackPage() {
                 >
                   <div className="relative w-full">
                     <div className="aspect-square w-full overflow-hidden rounded-md">
-                      <PackCover packRoot={card.path} packName={card.name} size="full" />
+                      <PackCover packId={card.packs.find((p) => normalizePath(p.rootPath) === card.path)?.id} packRoot={card.path} packName={card.name} size="full" />
                     </div>
                     <span
                       className="absolute left-2 top-2 h-2.5 w-2.5 rounded-full"
@@ -244,7 +245,7 @@ export function PackPage() {
                     {busy && (
                       <div className="absolute inset-0 flex items-center justify-center rounded-md bg-gray-900/70">
                         <span className="text-xs text-gray-300">
-                          {isDeleting ? 'Deleting…' : 'Rescanning…'}
+                          {isDeleting ? tr("Deleting…") : tr("Rescanning…")}
                         </span>
                       </div>
                     )}
@@ -254,7 +255,7 @@ export function PackPage() {
                       {card.name}
                     </div>
                     <div className="mono mt-0.5 text-xs text-gray-500">
-                      {card.assetCount.toLocaleString()} files
+                      {card.assetCount.toLocaleString()} {tr("files")}
                     </div>
                   </div>
                 </button>
@@ -272,11 +273,11 @@ export function PackPage() {
           onClose={() => setCtx(null)}
           items={[
             {
-              label: 'Browse pack',
+              label: tr("Browse pack"),
               onSelect: () => openPack(ctx.card.path),
             },
             {
-              label: 'Rescan pack',
+              label: tr("Rescan pack"),
               disabled: ctx.card.watchedFolderId.startsWith('virtual:'),
               onSelect: () => {
                 setCtx(null);
@@ -285,7 +286,7 @@ export function PackPage() {
             },
             { label: '—', disabled: true, onSelect: () => {} },
             {
-              label: 'Delete pack from library',
+              label: tr("Delete pack from library"),
               danger: true,
               disabled: ctx.card.watchedFolderId.startsWith('virtual:'),
               onSelect: () => {

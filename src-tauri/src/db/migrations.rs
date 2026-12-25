@@ -284,10 +284,14 @@ CREATE INDEX IF NOT EXISTS idx_facet_tagged_space      ON assets(type, space)   
 CREATE INDEX IF NOT EXISTS idx_facet_tagged_role       ON assets(type, role)         WHERE user_tags IS NOT NULL AND user_tags != '[]' AND index_status != 'missing';
 "#,
 ),
+("studio_001_collections", include_str!("studio.sql")),
 ];
 
 pub fn run(conn: &mut Connection) -> Result<()> {
-    conn.execute_batch(
+    // The desktop and MCP service can open the same library during an upgrade.
+    // Acquire the write lock before checking versions and apply the upgrade atomically.
+    let tx = conn.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
+    tx.execute_batch(
         "CREATE TABLE IF NOT EXISTS schema_migrations (
             name TEXT PRIMARY KEY,
             applied_at INTEGER NOT NULL
@@ -295,27 +299,46 @@ pub fn run(conn: &mut Connection) -> Result<()> {
     )?;
 
     for (name, sql) in MIGRATIONS {
-        let already_applied: bool = conn
-            .query_row(
-                "SELECT 1 FROM schema_migrations WHERE name = ?1",
-                [name],
-                |_| Ok(true),
-            )
-            .unwrap_or(false);
+        let already_applied: bool = tx.query_row(
+            "SELECT EXISTS(SELECT 1 FROM schema_migrations WHERE name = ?1)",
+            [name],
+            |row| row.get(0),
+        )?;
 
         if already_applied {
             continue;
         }
 
-        let tx = conn.transaction()?;
         tx.execute_batch(sql)?;
         tx.execute(
             "INSERT INTO schema_migrations (name, applied_at) VALUES (?1, strftime('%s','now'))",
             [name],
         )?;
-        tx.commit()?;
         tracing::info!("applied migration: {}", name);
     }
-
+    tx.commit()?;
     Ok(())
+}
+
+#[test]
+fn failed_upgrade_preserves_the_previous_library_and_migration_history() {
+    let mut db = Connection::open_in_memory().unwrap();
+    db.execute_batch(MIGRATIONS[0].1).unwrap();
+    db.execute_batch(
+        "CREATE TABLE schema_migrations(name TEXT PRIMARY KEY, applied_at INTEGER NOT NULL);
+         INSERT INTO schema_migrations VALUES('001_initial',1);
+         INSERT INTO assets(id,path,filename,extension,type,created_at,updated_at,last_seen_at,waveform_data)
+           VALUES('sample','/sample.wav','sample.wav','wav','sample',1,1,1,'[]');
+         INSERT INTO stacks(id,name,created_at) VALUES('root','Room',1);
+         INSERT INTO stack_assets VALUES('root','sample',0,1);
+         -- Conflict with migration 004 after 002 and 003 have run.
+         ALTER TABLE assets ADD COLUMN energy_level TEXT;",
+    ).unwrap();
+    assert!(run(&mut db).is_err());
+    let state: (String, String, i64) = db.query_row(
+        "SELECT a.waveform_data,s.name,(SELECT count(*) FROM schema_migrations)
+         FROM assets a JOIN stack_assets sa ON sa.asset_id=a.id JOIN stacks s ON s.id=sa.stack_id",
+        [], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+    ).unwrap();
+    assert_eq!(state, ("[]".into(), "Room".into(), 1));
 }

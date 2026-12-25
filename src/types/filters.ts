@@ -1,6 +1,13 @@
 import type { AssetType, KeyScale } from './asset';
 
 export interface AssetFilters {
+  collectionId?: string | null;
+  sourceIds?: string[];
+  sourceName?: string;
+  keywords?: string[];
+  packView?: boolean;
+  directOnly?: boolean;
+  untaggedOnly?: boolean;
   query: string;
   types: AssetType[];
   packIds: string[];

@@ -1,15 +1,13 @@
 {
   "name": "stack",
   "private": true,
-  "version": "1.0.38",
+  "version": "1.0.46",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "tauri": "tauri",
-    "db:clear": "rm -f \"$HOME/Library/Application Support/app.stack.desktop/stack.db\" \"$HOME/Library/Application Support/app.stack.desktop/stack.db-wal\" \"$HOME/Library/Application Support/app.stack.desktop/stack.db-shm\"",
-    "tauri:dev:cleardb": "npm run db:clear && npm run tauri dev",
     "build:dmg": "bash scripts/build-dmg.sh"
   },
   "dependencies": {

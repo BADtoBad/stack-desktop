@@ -1,8 +1,10 @@
+import { tr } from '../studio/i18n';
 import { useEffect } from 'react';
 import { getCurrentWebview } from '@tauri-apps/api/webview';
 import { isTauri } from '../lib/tauri-core';
 import { useQueryClient } from '@tanstack/react-query';
-import { stackService } from '../services/stackService';
+import { studio, notice } from '../studio/api';
+import { importFolders } from '../components/library/FolderPicker';
 import { assetService } from '../services/assetService';
 import { assetQueryKeys } from './useAssets';
 import { stackQueryKeys } from './useStacks';
@@ -29,18 +31,17 @@ export function useStackDropListener() {
     const apply = (zone: Zone, assets: Asset[]) => {
       if (assets.length === 0) return;
       const ids = assets.map((a) => a.id);
-      // Dropping into a favourites folder implies favouriting; dropping onto
-      // Favorites itself only favourites.
-      const work: Promise<unknown>[] = [assetService.bulkSetFavorite(ids, true)];
-      if (zone.stackId) {
-        work.push(...assets.map((a) => stackService.addAssetToStack(zone.stackId as string, a.id)));
-      }
-      Promise.all(work)
+      const work = zone.stackId
+        ? studio('organize_assets', { assetIds: ids, collectionId: zone.stackId })
+        : assetService.bulkSetFavorite(ids, true);
+      work
         .then(() => {
+          notice(zone.stackId ? tr("已加入归类单") : tr("已收藏"));
+          queryClient.invalidateQueries({ queryKey: ['studio'] });
           queryClient.invalidateQueries({ queryKey: stackQueryKeys.all });
           queryClient.invalidateQueries({ queryKey: assetQueryKeys.all });
         })
-        .catch((err) => console.error('favourites drop failed', err));
+        .catch((err) => notice(String(err)));
     };
 
     useStackDropZoneStore.getState().setDropHandler(apply);
@@ -64,14 +65,19 @@ export function useStackDropListener() {
         if (event.payload.type !== 'drop') return;
         const store = useStackDropZoneStore.getState();
         const assets = store.draggingAssets;
-        if (assets.length === 0) return;
+        if (assets.length === 0) {
+          studio<string[]>('dropped_folders', { paths: event.payload.paths })
+            .then((paths) => importFolders(paths, queryClient))
+            .catch((e) => notice(String(e)));
+          return;
+        }
 
         // Position is window-relative in physical px; getBoundingClientRect is
         // in logical (CSS) px, so scale down by the device pixel ratio.
         const scale = window.devicePixelRatio || 1;
         const zone = store.hitTest(
           event.payload.position.x / scale,
-          event.payload.position.y / scale,
+          event.payload.position.y / scale
         );
         if (zone) store.dropHandler?.(zone, assets);
         store.setDraggingAssets([]);
@@ -85,5 +91,5 @@ export function useStackDropListener() {
       cancelled = true;
       unlisten?.();
     };
-  }, []);
+  }, [queryClient]);
 }

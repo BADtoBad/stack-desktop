@@ -1,3 +1,4 @@
+import { tr } from '../studio/i18n';
 const MONTHS_SHORT = [
   'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
   'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
@@ -10,6 +11,7 @@ export function formatDeadline(iso: string): string {
   const [, y, mm, dd] = m;
   const monthIdx = parseInt(mm, 10) - 1;
   if (monthIdx < 0 || monthIdx > 11) return iso;
+  if (document.documentElement.lang === 'zh-CN') return `${y}年${monthIdx + 1}月${Number(dd)}日`;
   return `${MONTHS_SHORT[monthIdx]} ${parseInt(dd, 10)}, ${y}`;
 }
 
@@ -41,8 +43,8 @@ export function deadlineUrgency(iso: string): DeadlineUrgency {
 export function formatDeadlineRelative(iso: string): string {
   const d = daysUntilDeadline(iso);
   if (d === null) return iso;
-  if (d < 0) return `Overdue · ${Math.abs(d)} day${Math.abs(d) === 1 ? '' : 's'}`;
-  if (d === 0) return 'Due today';
-  if (d <= 14) return `Due in ${d} day${d === 1 ? '' : 's'}`;
-  return `Due ${formatDeadline(iso)}`;
+  if (d < 0) return tr("Overdue · {0} day{1}", Math.abs(d), Math.abs(d) === 1 ? '' : 's');
+  if (d === 0) return tr("Due today");
+  if (d <= 14) return tr("Due in {0} day{1}", d, d === 1 ? '' : 's');
+  return tr("Due {0}", formatDeadline(iso));
 }

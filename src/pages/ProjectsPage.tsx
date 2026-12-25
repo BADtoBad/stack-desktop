@@ -1,3 +1,4 @@
+import { tr } from '../studio/i18n';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { usePacks, packQueryKeys } from '../hooks/usePacks';
@@ -36,12 +37,13 @@ export function ProjectsPage() {
   const [projectDetailsOpen, setProjectDetailsOpen] = useState(false);
   const [projectPanelWidth, setProjectPanelWidth] = useState(420);
 
+  const projectQuery = useFilterStore(s=>s.filters.query.trim().toLowerCase());
   const projects = useMemo<Pack[]>(
     () =>
       packs
-        .filter((p) => p.kind === 'project')
+        .filter((p) => p.kind === 'project' && (pathPrefix || !projectQuery || [p.name,p.projectMeta?.title,p.rootPath].some(t=>t?.toLowerCase().includes(projectQuery))))
         .sort((a, b) => a.name.localeCompare(b.name)),
-    [packs]
+    [packs,projectQuery,pathPrefix]
   );
 
   const watchedIdByPath = useMemo(() => {
@@ -111,7 +113,7 @@ export function ProjectsPage() {
       currentProject?.projectMeta?.title ??
       currentProject?.name ??
       pathPrefix?.split(/[/\\]/).filter(Boolean).slice(-1)[0] ??
-      'Project';
+      tr("Project");
     return (
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         {!projectDetailsOpen ? (
@@ -135,16 +137,17 @@ export function ProjectsPage() {
     );
   }
 
+  if (!isLoading && projectQuery && projects.length === 0) {
+    return <div className="p-12 text-sm text-gray-400">{tr("没有匹配的工程")}</div>;
+  }
   if (!isLoading && projects.length === 0) {
     return (
       <div className="flex h-full flex-col items-center justify-center p-8 text-center">
         <h2 className="mb-4 text-xl font-semibold text-stack-white">
-          No project folders yet
+          {tr("No project folders yet")}
         </h2>
         <p className="mb-6 max-w-md text-gray-400">
-          Add a folder containing a DAW project (FL Studio, Ableton, Logic, …) and its
-          stems / mastering / video subfolders. Stack watches it for changes so the
-          contents always stay in sync.
+          {tr("Add a folder containing a DAW project (FL Studio, Ableton, Logic, …) and its stems / mastering / video subfolders. Stack watches it for changes so the contents always stay in sync.")}
         </p>
         <ProjectFolderPicker />
       </div>
@@ -154,17 +157,17 @@ export function ProjectsPage() {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex h-14 shrink-0 items-center border-b border-gray-700 px-6">
-        <h2 className="text-lg font-bold text-stack-white">Versions</h2>
+        <h2 className="text-lg font-bold text-stack-white">{tr("Versions")}</h2>
         <div className="mono ml-auto mr-4 text-xs text-gray-400">
           {projects.length.toLocaleString()}{' '}
-          {projects.length === 1 ? 'project' : 'projects'}
+          {projects.length === 1 ? tr('project') : tr('projects')}
         </div>
         <ProjectFolderPicker />
       </div>
 
       <div className="min-h-0 flex-1 overflow-auto p-6">
         {isLoading ? (
-          <div className="flex h-full items-center justify-center text-gray-500">Loading…</div>
+          <div className="flex h-full items-center justify-center text-gray-500">{tr("Loading…")}</div>
         ) : (
           <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
             {projects.map((pack) => {
@@ -190,7 +193,7 @@ export function ProjectsPage() {
                       disabled={busy}
                       onClick={() => openProject(pack)}
                       className="aspect-square w-full overflow-hidden rounded-md focus:outline-none focus:ring-2 focus:ring-stack-fire"
-                      title={`Open ${meta?.title || pack.name}`}
+                      title={tr("Open {0}", meta?.title || pack.name)}
                     >
                       <PackCover packRoot={pack.rootPath} packName={pack.name} size="full" />
                     </button>
@@ -205,7 +208,7 @@ export function ProjectsPage() {
                       disabled={busy}
                       onClick={() => openProject(pack)}
                       className="w-full break-words text-left text-sm font-semibold text-stack-white transition-colors hover:text-stack-fire focus:text-stack-fire focus:outline-none"
-                      title={`Open ${meta?.title || pack.name}`}
+                      title={tr("Open {0}", meta?.title || pack.name)}
                     >
                       {meta?.title || pack.name}
                     </button>
@@ -218,7 +221,7 @@ export function ProjectsPage() {
                       onClick={() => openProject(pack)}
                       className="rounded-md border border-stack-fire/60 bg-stack-fire/10 px-2.5 py-1 text-xs font-medium text-stack-fire transition-colors hover:bg-stack-fire/20 disabled:opacity-50"
                     >
-                      Open Project
+                      {tr("Open Project")}
                     </button>
                     <button
                       type="button"
@@ -229,7 +232,7 @@ export function ProjectsPage() {
                       }}
                       className="rounded-md border border-gray-600 px-2.5 py-1 text-xs text-gray-300 transition-colors hover:border-gray-500 hover:bg-gray-800 hover:text-stack-white disabled:opacity-50"
                     >
-                      Info
+                      {tr("Info")}
                     </button>
                   </div>
                 </div>
@@ -245,9 +248,9 @@ export function ProjectsPage() {
           y={ctx.y}
           onClose={() => setCtx(null)}
           items={[
-            { label: 'Open project', onSelect: () => openProject(ctx.pack) },
+            { label: tr("Open project"), onSelect: () => openProject(ctx.pack) },
             {
-              label: 'Rescan',
+              label: tr("Rescan"),
               onSelect: () => {
                 setCtx(null);
                 handleRescan(ctx.pack);
@@ -255,7 +258,7 @@ export function ProjectsPage() {
             },
             { label: '—', disabled: true, onSelect: () => {} },
             {
-              label: 'Remove from library',
+              label: tr("Remove from library"),
               danger: true,
               onSelect: () => {
                 setCtx(null);
@@ -306,7 +309,7 @@ function ProjectChips({
   if (meta?.deadline) parts.push(formatDeadline(meta.deadline));
   return (
     <div className="mono mt-0.5 truncate text-xs text-gray-500">
-      {parts.length > 0 ? parts.join(' · ') : `${assetCount.toLocaleString()} files`}
+      {parts.length > 0 ? parts.join(' · ') : tr("{0} files", assetCount.toLocaleString())}
     </div>
   );
 }

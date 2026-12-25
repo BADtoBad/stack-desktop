@@ -1,3 +1,4 @@
+import { tr } from '../../studio/i18n';
 /**
  * The grab edge on a column header cell. Rendered in the header only — never
  * in a row, which is what keeps `AssetRow`'s memo boundary and its props
@@ -10,7 +11,6 @@
 import { useCallback, useEffect, useRef } from 'react';
 import {
   COLUMN_DEFS,
-  WAVE_MIN_W,
   applyWidth,
   clampWidth,
   currentWidth,
@@ -28,19 +28,28 @@ interface DragState {
   startW: number;
   min: number;
   max: number;
-  /** Whether this column had a stored width before the drag, for Escape. */
-  hadWidth: boolean;
+  /** The saved preference can be wider than the space available now. */
+  original: number | null;
   last: number;
 }
 
-/**
- * How much room the centre section can give up. Filename is the only column
- * sized against the band rather than against its own limits, because it is the
- * one whose neighbour is a picture: the waveform absorbs everything Filename
- * takes, and it has to stop being squeezed while it is still legible.
- */
+/** A preview has a bounded width. Resize into the spare space to its
+ * right, including the part of the path that can be truncated. */
 function slackBeside(handle: HTMLElement): number {
   const band = handle.closest('[data-column-header]');
+  if (band?.hasAttribute('data-preview-band')) {
+    const folder = band.querySelector<HTMLElement>('[data-column-folder]');
+    // Wide bands share the free space among auto margins. Only the header
+    // is measured, once at the start of a resize, never the virtual rows.
+    let free = 0;
+    const cells = band.querySelectorAll<HTMLElement>(
+      '[data-column-time], [data-column-key], [data-column-bpm], ' +
+      '[data-column-folder], [data-column-spec], [data-column-actions]'
+    );
+    for (const cell of cells) free += parseFloat(getComputedStyle(cell).marginLeft) || 0;
+    const path = folder ? folder.getBoundingClientRect().width - COLUMN_DEFS.folder.min : 0;
+    return free + Math.max(0, path);
+  }
   const centre = band?.querySelector('[data-column-absorb]') as HTMLElement | null;
   if (!centre) return 0;
   const style = getComputedStyle(centre);
@@ -50,10 +59,7 @@ function slackBeside(handle: HTMLElement): number {
     used += child.getBoundingClientRect().width;
   }
   const free = centre.getBoundingClientRect().width - pad - used;
-  const wave = centre.querySelector('[data-column-wave]') as HTMLElement | null;
-  const waveW = wave?.getBoundingClientRect().width ?? 0;
-  const give = waveW > WAVE_MIN_W ? waveW - WAVE_MIN_W : 0;
-  return Math.max(0, free) + give;
+  return Math.max(0, free);
 }
 
 export function ColumnResizeHandle({ col }: { col: ColumnId }) {
@@ -76,20 +82,30 @@ export function ColumnResizeHandle({ col }: { col: ColumnId }) {
     root.style.userSelect = on ? 'none' : '';
   };
 
+  const applyDrag = useCallback((state: DragState) => {
+    const raw = state.startW + pointerX.current - state.startX;
+    const next = clampWidth(col, Math.min(state.max, Math.max(state.min, raw)));
+    if (next === state.last) return;
+    state.last = next;
+    applyWidth(col, next);
+  }, [col]);
+
   const finish = useCallback((commit: boolean) => {
     const state = drag.current;
     if (!state) return;
+    // A quick drag can end before the next animation frame.
+    if (commit && frame.current != null) applyDrag(state);
     stopFrame();
     drag.current = null;
     setDragCursor(false);
     if (escape.current) window.removeEventListener('keydown', escape.current, true);
     escape.current = null;
     if (commit) saveColumnWidths();
-    else if (state.hadWidth) {
-      applyWidth(col, state.startW);
+    else if (state.original != null) {
+      applyWidth(col, state.original);
       saveColumnWidths();
     } else resetColumnWidth(col);
-  }, [col]);
+  }, [applyDrag, col]);
 
   useEffect(() => () => {
     stopFrame();
@@ -100,7 +116,7 @@ export function ColumnResizeHandle({ col }: { col: ColumnId }) {
   const begin = (el: HTMLElement, clientX: number) => {
     const cell = el.parentElement;
     const stored = currentWidth(col);
-    const startW = stored ?? (cell?.getBoundingClientRect().width ?? COLUMN_DEFS[col].min);
+    const startW = cell?.getBoundingClientRect().width ?? stored ?? COLUMN_DEFS[col].min;
     const limit = COLUMN_DEFS[col];
     const max = col === 'name' ? Math.min(limit.max, startW + slackBeside(el)) : limit.max;
     drag.current = {
@@ -108,7 +124,7 @@ export function ColumnResizeHandle({ col }: { col: ColumnId }) {
       startW,
       min: limit.min,
       max: Math.max(limit.min, max),
-      hadWidth: stored != null,
+      original: stored,
       last: startW,
     };
     setDragCursor(true);
@@ -131,13 +147,7 @@ export function ColumnResizeHandle({ col }: { col: ColumnId }) {
     // coalesced into one write per frame rather than one per event.
     frame.current = requestAnimationFrame(() => {
       frame.current = null;
-      const state = drag.current;
-      if (!state) return;
-      const raw = state.startW + (pointerX.current - state.startX);
-      const next = clampWidth(col, Math.min(state.max, Math.max(state.min, raw)));
-      if (next === state.last) return;
-      state.last = next;
-      applyWidth(col, next);
+      if (drag.current) applyDrag(drag.current);
     });
   };
 
@@ -150,10 +160,12 @@ export function ColumnResizeHandle({ col }: { col: ColumnId }) {
     el.setPointerCapture(e.pointerId);
   };
 
-  const nudge = (direction: 1 | -1, fine: boolean) => {
+  const nudge = (el: HTMLElement, direction: 1 | -1, fine: boolean) => {
     const step = (fine ? FINE_NUDGE : NUDGE) * direction;
-    const from = currentWidth(col) ?? COLUMN_DEFS[col].def ?? COLUMN_DEFS[col].min;
-    applyWidth(col, from + step);
+    const from = el.parentElement?.getBoundingClientRect().width ?? COLUMN_DEFS[col].min;
+    const delta = col === 'name' && step > 0 ? Math.min(step, slackBeside(el)) : step;
+    if (!delta) return;
+    applyWidth(col, from + delta);
     saveColumnWidths();
   };
 
@@ -164,17 +176,17 @@ export function ColumnResizeHandle({ col }: { col: ColumnId }) {
     // playhead jumps with it.
     e.preventDefault();
     e.stopPropagation();
-    nudge(e.key === 'ArrowRight' ? 1 : -1, e.shiftKey);
+    nudge(e.currentTarget, e.key === 'ArrowRight' ? 1 : -1, e.shiftKey);
   };
 
   return (
     <div
       role="separator"
       aria-orientation="vertical"
-      aria-label={`Resize ${COLUMN_DEFS[col].label} column`}
+      aria-label={tr("Resize {0} column", COLUMN_DEFS[col].label)}
       tabIndex={0}
-      title={`Drag to resize ${COLUMN_DEFS[col].label}, double-click to reset`}
-      className="group/handle absolute inset-y-0 -right-[5px] z-20 w-[10px] cursor-col-resize touch-none select-none"
+      title={col === 'name' ? tr("拖动调整文件名列宽，双击恢复自动宽度") : tr("拖动调整列宽，双击恢复默认宽度")}
+      className="group/handle absolute inset-y-0 -right-[5px] z-20 flex w-[10px] cursor-col-resize touch-none select-none"
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={() => finish(true)}
@@ -186,7 +198,9 @@ export function ColumnResizeHandle({ col }: { col: ColumnId }) {
       }}
       onContextMenu={(e) => e.stopPropagation()}
     >
-      <div className="pointer-events-none mx-auto h-full w-px bg-transparent transition-colors group-hover/handle:bg-stack-fire group-focus/handle:bg-stack-fire" />
+      <div className={`pointer-events-none mx-auto my-auto h-3.5 w-px transition-colors group-hover/handle:bg-stack-fire group-focus-visible/handle:bg-stack-fire ${
+        col === 'name' ? 'bg-gray-600' : 'bg-transparent'
+      }`} />
     </div>
   );
 }

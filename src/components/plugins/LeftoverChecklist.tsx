@@ -1,3 +1,4 @@
+import { tr } from '../../studio/i18n';
 import { Checkbox } from '../ui/Checkbox';
 import { formatFileSize } from '../../utils/formatters';
 import type { LeftoverCategory, LeftoverItem, LeftoverReport } from '../../types';
@@ -15,15 +16,15 @@ const CATEGORY_ORDER: LeftoverCategory[] = [
 ];
 
 const CATEGORY_LABELS: Record<LeftoverCategory, string> = {
-  binary: 'Plugin',
-  sibling: 'Other formats of this plugin',
-  presets: 'Presets',
-  appSupport: 'Application data',
-  prefs: 'Preferences',
-  caches: 'Caches & saved state',
-  documents: 'Documents & Music folders',
-  icloud: 'iCloud Drive',
-  registry: 'Windows Registry',
+  get binary() { return tr("Plugin"); },
+  get sibling() { return tr("Other formats of this plugin"); },
+  get presets() { return tr("Presets"); },
+  get appSupport() { return tr("Application data"); },
+  get prefs() { return tr("Preferences"); },
+  get caches() { return tr("Caches & saved state"); },
+  get documents() { return tr("Documents & Music folders"); },
+  get icloud() { return tr("iCloud Drive"); },
+  get registry() { return tr("Windows Registry"); },
 };
 
 interface LeftoverChecklistProps {
@@ -85,17 +86,17 @@ function LeftoverRow({
         </div>
         {item.shared && (
           <div className="text-[11px] text-gray-500">
-            Shared with other {vendor ?? 'vendor'} plugins — left unchecked by default
+            {tr("Shared with other")} {vendor ?? tr("vendor")} {tr("plugins — left unchecked by default")}
           </div>
         )}
       </div>
       {item.confidence === 'vendor' && !item.shared && (
         <span className="shrink-0 rounded border border-gray-700 px-1.5 py-0.5 text-[9px] uppercase tracking-wider text-gray-500">
-          vendor
+          {tr("vendor")}
         </span>
       )}
       <span className="mono shrink-0 text-[11px] text-gray-500">
-        {item.isRegistryKey ? 'reg key' : formatFileSize(item.sizeBytes)}
+        {item.isRegistryKey ? tr("reg key") : formatFileSize(item.sizeBytes)}
       </span>
     </div>
   );

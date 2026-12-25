@@ -29,6 +29,9 @@ impl Reconciler {
     ) -> Result<ReconcileReport> {
         let start = Instant::now();
         let watched = pack_repo.list_watched()?;
+        if watched.is_empty() {
+            return Ok(ReconcileReport::default());
+        }
 
         // Mark everything visited in this pass by bumping last_seen_at on rediscovery.
         let cutoff = SystemTime::now()
@@ -37,16 +40,19 @@ impl Reconciler {
             .unwrap_or(0);
 
         let mut new_files = 0usize;
+        let mut unavailable = Vec::new();
 
         for wf in &watched {
-            if !wf.is_active {
-                continue;
-            }
             let root = Path::new(&wf.path);
-            if !root.exists() {
+            // A missing volume or a denied directory listing is not evidence of deletion.
+            if !wf.is_active || !root.is_dir() {
+                unavailable.push(wf.path.as_str());
                 continue;
             }
-            let (files, _) = Scanner::scan(root)?;
+            let (files, stats) = Scanner::scan(root)?;
+            if stats.incomplete || !root.is_dir() {
+                unavailable.push(wf.path.as_str());
+            }
 
             // Chunked set-membership instead of one SELECT + one UPDATE per
             // file: at 5–10TB library scale the per-file version was ~340k
@@ -89,7 +95,7 @@ impl Reconciler {
             }
         }
 
-        let missing = asset_repo.mark_missing(cutoff)?;
+        let missing = asset_repo.mark_missing(cutoff, &unavailable)?;
 
         // Refresh pack asset counts and drop packs that no longer exist on disk
         // and have no active files — this is what keeps the sidebar honest after

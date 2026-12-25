@@ -1,78 +1,3 @@
-/* DM Mono for monospaced numbers/code — must precede all other rules */
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&display=swap');
-
-/* ── Local fonts ─────────────────────────────────────────────────────────── */
-@font-face {
-  font-family: 'Stara';
-  src: url('/src/assets/font/Stara-Medium.ttf') format('truetype');
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Stara';
-  src: url('/src/assets/font/Stara-MediumItalic.ttf') format('truetype');
-  font-weight: 500;
-  font-style: italic;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Stara';
-  src: url('/src/assets/font/Stara-SemiBold.ttf') format('truetype');
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Stara';
-  src: url('/src/assets/font/Stara-SemiBoldItalic.ttf') format('truetype');
-  font-weight: 600;
-  font-style: italic;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Stara';
-  src: url('/src/assets/font/Stara-Bold.ttf') format('truetype');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Stara';
-  src: url('/src/assets/font/Stara-BoldItalic.ttf') format('truetype');
-  font-weight: 700;
-  font-style: italic;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Stara';
-  src: url('/src/assets/font/Stara-ExtraBold.ttf') format('truetype');
-  font-weight: 800;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Stara';
-  src: url('/src/assets/font/Stara-ExtraBoldItalic.ttf') format('truetype');
-  font-weight: 800;
-  font-style: italic;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Stara';
-  src: url('/src/assets/font/Stara-Black.ttf') format('truetype');
-  font-weight: 900;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Stara';
-  src: url('/src/assets/font/Stara-BlackItalic.ttf') format('truetype');
-  font-weight: 900;
-  font-style: italic;
-  font-display: swap;
-}
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -95,26 +20,25 @@
   usages. New code should prefer --color-* semantic tokens.
 */
 :root {
-  /* The dark ladder is lifted off pure black: #0c0c0c read as a hole rather
-     than a surface. Every rung moves together — raising only the page
-     background would have pushed it past --gray-900, inverting the shell and
-     flattening the whole stack into one tone. The two extra points of blue
-     are below the threshold of hue but keep the greys from going muddy. */
-  --stack-black: 20 20 22;       /* #141416 page background */
-  --stack-fire: 242 97 63;       /* #f2613f */
-  --stack-white: 247 247 247;    /* #f7f7f7 */
-
-  --gray-900: 26 26 29;          /* #1a1a1d app shell, top bar */
-  --gray-800: 35 35 38;          /* #232326 cards, wells */
-  --gray-700: 45 45 49;          /* #2d2d31 borders, dividers */
-  --gray-600: 58 58 63;          /* #3a3a3f heavy borders, slider track */
-  --gray-500: 94 94 99;          /* #5e5e63 faint icons — lifted with the
-                                    background so subtle text keeps its
-                                    contrast ratio rather than losing it */
-  --gray-400: 136 136 136;       /* #888888 */
-  --gray-300: 170 170 170;       /* #aaaaaa */
-  --gray-200: 204 204 204;       /* #cccccc */
-  --gray-100: 238 238 238;       /* #eeeeee */
+  --studio-font: -apple-system, BlinkMacSystemFont, 'PingFang SC', system-ui, sans-serif;
+  --studio-control: 28px;
+  --studio-radius: 6px;
+  --studio-body: 13px;
+  --studio-meta: 12px;
+  --studio-heading: 18px;
+  --stack-black: 18 18 20;
+  --stack-fire: 242 97 63;
+  --stack-white: 247 247 248;
+  --gray-900: 26 26 29;
+  --gray-800: 36 36 40;
+  --gray-700: 47 47 52;
+  --gray-600: 65 65 72;
+  --gray-500: 101 101 111;
+  --gray-400: 148 148 159;
+  --gray-300: 180 180 190;
+  --gray-200: 214 214 221;
+  --gray-100: 238 238 240;
+  --wave-idle: 88 88 99;
 
   --color-bg: rgb(var(--stack-black));
   --color-surface: rgb(var(--gray-800));
@@ -133,6 +57,7 @@
    `bg-gray-900` now resolves to white-ish; `text-stack-white` to near-black.
    The fire accent gets nudged slightly darker for contrast on light surfaces. */
 [data-theme="light"] {
+  --wave-idle: 148 148 158;
   --stack-black: 255 255 255;    /* #ffffff page background */
   --stack-fire: 232 90 58;       /* #e85a3a slightly punchier on white */
   --stack-white: 15 15 16;       /* #0f0f10 primary foreground */
@@ -175,19 +100,22 @@
   body {
     background: var(--color-bg);
     color: var(--color-text);
-    font-family: 'Stara', system-ui, sans-serif;
-    font-weight: 500;
-    font-size: 14px;
+    font-family: var(--studio-font);
+    font-weight: 400;
+    font-size: var(--studio-body);
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     user-select: none;
     overflow: hidden;
   }
 
+  button, input, textarea, select {
+    font-family: var(--studio-font);
+  }
+
   input,
   textarea {
     user-select: text;
-    font-family: 'Stara', system-ui, sans-serif;
   }
 
   ::-webkit-scrollbar {
@@ -209,7 +137,8 @@
 
 @layer components {
   .mono {
-    font-family: 'DM Mono', ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+    font-family: var(--studio-font);
   }
 
   .surface {
@@ -226,7 +155,7 @@
     gap: 4px;
     padding: 2px 8px;
     border-radius: 4px;
-    font-family: 'DM Mono', ui-monospace, monospace;
+    font-family: var(--studio-font);
     font-size: 11px;
     line-height: 1;
   }
@@ -253,8 +182,8 @@
     border-radius: 999px;
     background: linear-gradient(
       to right,
-      rgb(var(--stack-fire)) 0%,
-      rgb(var(--stack-fire)) var(--slider-pct, 0%),
+      var(--slider-ink, var(--color-accent)) 0%,
+      var(--slider-ink, var(--color-accent)) var(--slider-pct, 0%),
       rgb(var(--gray-600)) var(--slider-pct, 0%),
       rgb(var(--gray-600)) 100%
     );
@@ -267,7 +196,7 @@
     height: 14px;
     width: 14px;
     border-radius: 50%;
-    background: rgb(var(--stack-fire));
+    background: var(--slider-ink, var(--color-accent));
     border: 2px solid var(--color-bg);
     cursor: pointer;
     box-shadow: 0 1px 2px rgb(0 0 0 / 0.45);
@@ -282,14 +211,14 @@
   .stack-slider::-moz-range-progress {
     height: 4px;
     border-radius: 999px;
-    background: rgb(var(--stack-fire));
+    background: var(--slider-ink, var(--color-accent));
   }
 
   .stack-slider::-moz-range-thumb {
     height: 14px;
     width: 14px;
     border-radius: 50%;
-    background: rgb(var(--stack-fire));
+    background: var(--slider-ink, var(--color-accent));
     border: 2px solid var(--color-bg);
     cursor: pointer;
     box-shadow: 0 1px 2px rgb(0 0 0 / 0.45);

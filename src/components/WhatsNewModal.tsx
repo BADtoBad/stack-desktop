@@ -1,3 +1,4 @@
+import { tr } from '../studio/i18n';
 import { useEffect } from 'react';
 import type { ReleaseNotes } from '../data/changelog';
 import { CloseCircle, TickCircle } from './ui/icons';
@@ -23,7 +24,7 @@ export function WhatsNewModal({ version, notes, onClose }: WhatsNewModalProps) {
       onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
       role="dialog"
       aria-modal="true"
-      aria-label="What's new"
+      aria-label={tr("What's new")}
     >
       <div
         className="w-[min(480px,94vw)] overflow-hidden rounded-lg border border-gray-700 bg-stack-black shadow-2xl"
@@ -33,15 +34,15 @@ export function WhatsNewModal({ version, notes, onClose }: WhatsNewModalProps) {
           <LogoMark size={28} />
           <div className="min-w-0">
             <div className="text-[10px] uppercase tracking-widest text-stack-fire">
-              What's new · v{version}
+              {tr("What's new · v")}{version}
             </div>
             <h2 className="truncate text-base font-bold text-stack-white">{notes.title}</h2>
           </div>
           <button
             onClick={onClose}
             className="absolute right-3 top-3 rounded p-1 text-gray-400 hover:bg-gray-800 hover:text-stack-white"
-            aria-label="Close"
-            title="Close (Esc)"
+            aria-label={tr("Close")}
+            title={tr("Close (Esc)")}
           >
             <CloseCircle size={18} color="currentColor" variant="Linear" />
           </button>
@@ -68,7 +69,7 @@ export function WhatsNewModal({ version, notes, onClose }: WhatsNewModalProps) {
             onClick={onClose}
             className="rounded-md bg-stack-fire px-4 py-1.5 text-xs font-semibold text-stack-black hover:bg-stack-fire/90"
           >
-            Got it
+            {tr("Got it")}
           </button>
         </footer>
       </div>

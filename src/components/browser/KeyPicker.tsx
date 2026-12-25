@@ -1,3 +1,4 @@
+import { tr } from '../../studio/i18n';
 import { useState } from 'react';
 import {
   Dropdown,
@@ -21,8 +22,8 @@ const SHARP_ACCIDENTALS = [
 ];
 const NATURALS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 const SCALES: Array<{ value: KeyScale; label: string }> = [
-  { value: 'major', label: 'Major' },
-  { value: 'minor', label: 'Minor' },
+  { value: 'major', get label() { return tr("Major"); } },
+  { value: 'minor', get label() { return tr("Minor"); } },
 ];
 
 /** Accidentals are stored in whichever spelling a pack used; the backend
@@ -78,9 +79,9 @@ export function KeyPicker() {
       : keys.length === 1
         ? keys[0]
         : keys.length > 1
-          ? `${keys.length} keys`
-          : scales.map((s) => s.charAt(0).toUpperCase() + s.slice(1)).join(', ')
-    : 'Key';
+          ? tr("{0} keys", keys.length)
+          : scales.map((s) => tr(s === 'major' ? 'Major' : 'Minor')).join(', ')
+    : tr("Key");
 
   return (
     <Dropdown label={label} active={isActive} minWidth={300}>
@@ -96,7 +97,7 @@ export function KeyPicker() {
               spelling === mode ? 'text-stack-white' : 'text-gray-500 hover:text-gray-300'
             }`}
           >
-            {mode === 'flat' ? 'Flat keys' : 'Sharp keys'}
+            {mode === 'flat' ? tr("Flat keys") : tr("Sharp keys")}
             {spelling === mode && (
               <span className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-stack-fire" />
             )}

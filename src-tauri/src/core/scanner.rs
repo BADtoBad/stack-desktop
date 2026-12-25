@@ -55,6 +55,7 @@ impl Scanner {
         let start = Instant::now();
         let mut files = Vec::new();
         let mut skipped = 0usize;
+        let mut incomplete = false;
 
         // `filter_entry` prunes the subtree. The previous `continue` on a
         // skip-listed directory did nothing — a directory entry is not a file,
@@ -74,6 +75,7 @@ impl Scanner {
                 Ok(e) => e,
                 Err(err) => {
                     tracing::warn!("walk error: {}", err);
+                    incomplete = true;
                     skipped += 1;
                     continue;
                 }
@@ -117,6 +119,7 @@ impl Scanner {
         let stats = ScanStats {
             total_files: files.len(),
             skipped,
+            incomplete,
             duration_ms: start.elapsed().as_millis() as u64,
         };
 

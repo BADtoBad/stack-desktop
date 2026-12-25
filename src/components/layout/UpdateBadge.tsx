@@ -1,3 +1,4 @@
+import { tr } from '../../studio/i18n';
 import { useState } from 'react';
 import { ArrowUp2, Refresh, TickCircle, Warning2 } from '../ui/icons';
 import { useAppUpdate } from '../../hooks/useAppUpdate';
@@ -50,28 +51,28 @@ export function UpdateBadge() {
               className="animate-spin"
             />
           ),
-          label: pct === null ? 'Updating' : `${pct}%`,
-          hint: `Downloading Stack ${version ?? ''}`.trim(),
+          label: pct === null ? tr("Updating") : `${pct}%`,
+          hint: tr("Downloading Stack {0}", version ?? '').trim(),
         }
       : stage === 'ready'
         ? {
             className: fire,
             icon: <TickCircle size={11} color="currentColor" variant="Bold" />,
-            label: 'Restart',
-            hint: `Stack ${version ?? ''} is installed — restart to finish`.trim(),
+            label: tr("Restart"),
+            hint: tr("Stack {0} is installed — restart to finish", version ?? '').trim(),
           }
         : stage === 'error'
           ? {
               className: red,
               icon: <Warning2 size={11} color="currentColor" variant="Bulk" />,
-              label: 'Failed',
-              hint: error ?? 'The update did not install',
+              label: tr("Failed"),
+              hint: error ?? tr("The update did not install"),
             }
           : {
               className: fire,
               icon: <ArrowUp2 size={11} color="currentColor" variant="Bold" />,
-              label: 'Update',
-              hint: `Stack ${version ?? ''} is available`.trim(),
+              label: tr("Update"),
+              hint: tr("Stack {0} is available", version ?? '').trim(),
             };
 
   return (

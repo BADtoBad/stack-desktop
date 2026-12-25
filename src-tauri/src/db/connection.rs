@@ -35,7 +35,7 @@ impl DatabasePool {
         // One dedicated write connection + several read connections.
         // SQLite WAL allows concurrent readers but only one writer at a time.
         // Keeping the pool small reduces write contention dramatically.
-        let pool = Pool::builder().max_size(4).build(manager)?;
+        let pool = Pool::builder().max_size(4).min_idle(Some(1)).build(manager)?;
 
         let mut conn = pool.get()?;
         super::migrations::run(&mut conn)?;

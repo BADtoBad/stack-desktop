@@ -1,3 +1,4 @@
+import { tr } from '../../studio/i18n';
 import { useRef, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLibraryStore } from '../../stores/libraryStore';
@@ -70,8 +71,8 @@ export function ScanProgress() {
   })();
 
   const statusText = isCompleting
-    ? 'Finalising…'
-    : 'Scanning and cataloguing your sounds…';
+    ? tr("Finalising…")
+    : tr("Scanning and cataloguing your sounds…");
 
   const modal = (
     <div className="fixed inset-0 z-[9998] flex items-center justify-center">
@@ -85,7 +86,7 @@ export function ScanProgress() {
         <div className="mb-5 flex items-start justify-between gap-4">
           <div className="min-w-0">
             <h2 className="whitespace-nowrap text-base font-semibold text-stack-white">
-              Indexing library
+              {tr("Indexing library")}
             </h2>
             <p className="mt-0.5 whitespace-nowrap text-xs text-gray-500">
               {statusText}
@@ -96,7 +97,7 @@ export function ScanProgress() {
               onClick={() => libraryService.cancelScan()}
               className="shrink-0 rounded-lg border border-gray-700 px-3 py-1.5 text-xs text-gray-400 transition-colors hover:border-red-500/50 hover:bg-red-500/10 hover:text-red-400"
             >
-              Cancel
+              {tr("Cancel")}
             </button>
           )}
         </div>
@@ -117,13 +118,13 @@ export function ScanProgress() {
             <span className="text-stack-white">{progress.indexed.toLocaleString()}</span>
             <span className="text-gray-600"> / </span>
             <span className="text-gray-400">{progress.total.toLocaleString()}</span>
-            <span className="text-gray-600"> files</span>
+            <span className="text-gray-600"> {tr("files")}</span>
           </span>
 
           <div className="flex shrink-0 items-center gap-3">
             {filesPerSec !== null && (
               <span className="mono whitespace-nowrap text-gray-600">
-                {filesPerSec.toLocaleString()}<span className="text-gray-700"> f/s</span>
+                {filesPerSec.toLocaleString()}<span className="text-gray-700"> {tr("f/s")}</span>
               </span>
             )}
             {etaLabel && (

@@ -1,3 +1,4 @@
+import { tr } from '../../studio/i18n';
 import { useCallback, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { usePlayerStore } from '../../stores/playerStore';
@@ -36,12 +37,12 @@ export function VolumeControl() {
   const Icon = volume === 0 ? VolumeMute : volume < 0.5 ? VolumeLow : VolumeHigh;
 
   return (
-    <div className="flex h-8 items-center gap-2">
+    <div className="flex h-7 items-center gap-2">
       <button
         onClick={() => handleChange(volume === 0 ? 0.9 : 0)}
-        className="flex h-8 w-8 items-center justify-center text-gray-400 transition-colors hover:text-stack-white"
-        aria-label="Toggle mute"
-        title={volume === 0 ? 'Unmute' : 'Mute'}
+        className="flex h-7 w-7 items-center justify-center text-gray-400 transition-colors hover:text-stack-white"
+        aria-label={tr("Toggle mute")}
+        title={volume === 0 ? tr("Unmute") : tr("Mute")}
       >
         <Icon size={18} color="currentColor" variant="Linear" />
       </button>

@@ -15,8 +15,8 @@ export const isMacDesktop =
  *
  * `titleBarStyle: "Overlay"` with `hiddenTitle` draws the traffic lights *on
  * top of* the webview rather than above it, at `trafficLightPosition` in
- * tauri.conf.json — x: 16. Three 12px buttons with 8px between them end at
- * 68px, and nothing of ours may be drawn before that.
+ * tauri.conf.json — x: 19. Reserve the native button group through
+ * 76px, and nothing of ours may be drawn before that.
  *
  * It has to be a constant: the buttons are not in the DOM, so there is
  * nothing to measure. Anything placed at the left of the title bar must
@@ -25,4 +25,4 @@ export const isMacDesktop =
  * Measured from the window edge. The title bar carries its own padding, so
  * subtract that where it is applied.
  */
-export const MAC_TRAFFIC_LIGHTS_END = 68;
+export const MAC_TRAFFIC_LIGHTS_END = 76;

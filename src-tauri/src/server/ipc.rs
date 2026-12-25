@@ -40,7 +40,16 @@ pub async fn dispatch(app: AppHandle, cmd: &str, body: Value) -> Result<Value, S
 
     match cmd {
         // ── assets ──────────────────────────────────────────────────────────
+        "studio_command" => {
+            let op:String=f!("op");
+            if !matches!(op.as_str(), "browse_packs" | "pack_image" | "search_tags" | "list_labels" | "list_collections" | "revision") {
+                return Err(StackError::Other("Desktop command".into()));
+            }
+            crate::studio::studio_command(app.state(),op,f!("args")).await
+        }
         "search_assets" => to_val(ac::search_assets(f!("query"), app.state()).await?),
+        "get_shared_pack_cover" => to_val(crate::commands::artwork::get_shared_pack_cover(f!("packId"), app.state()).await?),
+        "get_asset_cover" => to_val(crate::commands::artwork::get_asset_cover(f!("id"), app.state()).await?),
         "get_asset" => to_val(ac::get_asset(f!("id"), app.state()).await?),
         "asset_exists" => to_val(ac::asset_exists(f!("id"), app.state()).await?),
         "toggle_favorite" => to_val(ac::toggle_favorite(f!("id"), app.state()).await?),

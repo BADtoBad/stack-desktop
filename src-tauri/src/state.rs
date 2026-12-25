@@ -24,10 +24,8 @@ pub struct AppState {
 
 impl AppState {
     pub fn init(app: AppHandle) -> Result<Self> {
-        let data_dir = app
-            .path()
-            .app_data_dir()
-            .unwrap_or_else(|_| std::env::temp_dir().join("stack"));
+        // Never open a temporary, seemingly empty library if the real path is unavailable.
+        let data_dir = app.path().app_data_dir()?;
         std::fs::create_dir_all(&data_dir)?;
 
         // Load persisted settings or fall back to defaults
@@ -42,6 +40,8 @@ impl AppState {
         };
 
         let db = DatabasePool::open(&data_dir.join("stack.db"))?;
+        #[cfg(feature = "demo-library")]
+        crate::studio::install_demo(&app, &db, &data_dir)?;
         let asset_repo = Arc::new(AssetRepository::new(db.clone()));
         let pack_repo = Arc::new(PackRepository::new(db.clone()));
         let stack_repo = Arc::new(StackRepository::new(db.clone()));

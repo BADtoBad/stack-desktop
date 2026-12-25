@@ -1,3 +1,5 @@
+import { metadataLabel } from '../../studio/metadataLabels';
+import { tr } from '../../studio/i18n';
 import { useMemo } from 'react';
 import { useFilterStore, type SmartCombo } from '../../stores/filterStore';
 import { ScrollArea } from '../ui/ScrollArea';
@@ -8,137 +10,117 @@ import type { AssetType, KeyScale } from '../../types';
 // ─── Static config ────────────────────────────────────────────────────────────
 
 const TYPES: Array<{ value: AssetType; label: string }> = [
-  { value: 'sample',  label: 'Samples' },
+  { value: 'sample',  get label() { return tr("Samples"); } },
   { value: 'midi',    label: 'MIDI' },
-  { value: 'preset',  label: 'Presets' },
-  { value: 'project', label: 'Projects' },
+  { value: 'preset',  get label() { return tr("Presets"); } },
+  { value: 'project', get label() { return tr("Projects"); } },
 ];
-
-const INSTRUMENT_LABELS: Record<string, string> = {
-  drum:    'Drums',
-  bass:    'Bass',
-  synth:   'Synth',
-  lead:    'Lead',
-  pad:     'Pad',
-  pluck:   'Pluck',
-  chord:   'Chord',
-  arp:     'Arp',
-  keys:    'Keys',
-  piano:   'Piano',
-  guitar:  'Guitar',
-  strings: 'Strings',
-  brass:   'Brass',
-  wind:    'Wind',
-  vocal:   'Vocal',
-  fx:      'FX',
-  ethnic:  'World / Ethnic',
-};
 
 const SUBTYPE_GROUPS: Array<{
   label: string;
   items: Array<{ value: string; label: string }>;
 }> = [
   {
-    label: 'Drums',
+    get label() { return tr("Drums"); },
     items: [
-      { value: 'kick',         label: 'Kick' },
-      { value: 'snare',        label: 'Snare' },
-      { value: 'clap',         label: 'Clap' },
-      { value: 'hihat',        label: 'Hi-Hat' },
-      { value: 'open_hihat',   label: 'Open Hat' },
-      { value: 'closed_hihat', label: 'Closed Hat' },
-      { value: 'rimshot',      label: 'Rimshot' },
-      { value: 'tom',          label: 'Tom' },
-      { value: 'crash',        label: 'Crash' },
-      { value: 'ride',         label: 'Ride' },
-      { value: 'cymbal',       label: 'Cymbal' },
-      { value: 'shaker',       label: 'Shaker' },
-      { value: 'tambourine',   label: 'Tambourine' },
-      { value: 'cowbell',      label: 'Cowbell' },
-      { value: 'conga',        label: 'Conga' },
-      { value: 'bongo',        label: 'Bongo' },
-      { value: 'percussion',   label: 'Perc' },
+      { value: 'kick',         get label() { return tr("Kick"); } },
+      { value: 'snare',        get label() { return tr("Snare"); } },
+      { value: 'clap',         get label() { return tr("Clap"); } },
+      { value: 'hihat',        get label() { return tr("Hi-Hat"); } },
+      { value: 'open_hihat',   get label() { return tr("Open Hat"); } },
+      { value: 'closed_hihat', get label() { return tr("Closed Hat"); } },
+      { value: 'rimshot',      get label() { return tr("Rimshot"); } },
+      { value: 'tom',          get label() { return tr("Tom"); } },
+      { value: 'crash',        get label() { return tr("Crash"); } },
+      { value: 'ride',         get label() { return tr("Ride"); } },
+      { value: 'cymbal',       get label() { return tr("Cymbal"); } },
+      { value: 'shaker',       get label() { return tr("Shaker"); } },
+      { value: 'tambourine',   get label() { return tr("Tambourine"); } },
+      { value: 'cowbell',      get label() { return tr("Cowbell"); } },
+      { value: 'conga',        get label() { return tr("Conga"); } },
+      { value: 'bongo',        get label() { return tr("Bongo"); } },
+      { value: 'percussion',   get label() { return tr("Perc"); } },
     ],
   },
   {
-    label: 'Bass',
+    get label() { return tr("Bass"); },
     items: [
       { value: '808',      label: '808' },
-      { value: 'sub_bass', label: 'Sub' },
-      { value: 'reese',    label: 'Reese' },
-      { value: 'wobble',   label: 'Wobble' },
+      { value: 'sub_bass', get label() { return tr("Sub"); } },
+      { value: 'reese',    get label() { return tr("Reese"); } },
+      { value: 'wobble',   get label() { return tr("Wobble"); } },
     ],
   },
   {
-    label: 'Synth',
+    get label() { return tr("Synth"); },
     items: [
-      { value: 'lead',  label: 'Lead' },
-      { value: 'pad',   label: 'Pad' },
-      { value: 'pluck', label: 'Pluck' },
-      { value: 'stab',  label: 'Stab' },
-      { value: 'chord', label: 'Chord' },
-      { value: 'arp',   label: 'Arp' },
+      { value: 'lead',  get label() { return tr("Lead"); } },
+      { value: 'pad',   get label() { return tr("Pad"); } },
+      { value: 'pluck', get label() { return tr("Pluck"); } },
+      { value: 'stab',  get label() { return tr("Stab"); } },
+      { value: 'chord', get label() { return tr("Chord"); } },
+      { value: 'arp',   get label() { return tr("Arp"); } },
     ],
   },
   {
-    label: 'FX',
+    get label() { return tr("FX"); },
     items: [
-      { value: 'riser',           label: 'Riser' },
-      { value: 'sweep',           label: 'Sweep' },
-      { value: 'impact',          label: 'Impact' },
-      { value: 'downlifter',      label: 'Downlifter' },
-      { value: 'uplifter',        label: 'Uplifter' },
-      { value: 'reverse',         label: 'Reverse' },
-      { value: 'ambience',        label: 'Ambience' },
-      { value: 'texture',         label: 'Texture' },
-      { value: 'noise',           label: 'Noise' },
-      { value: 'glitch',          label: 'Glitch' },
-      { value: 'foley',           label: 'Foley' },
-      { value: 'transition',      label: 'Transition' },
-      { value: 'field_recording', label: 'Field Rec' },
+      { value: 'riser',           get label() { return tr("Riser"); } },
+      { value: 'sweep',           get label() { return tr("Sweep"); } },
+      { value: 'impact',          get label() { return tr("Impact"); } },
+      { value: 'downlifter',      get label() { return tr("Downlifter"); } },
+      { value: 'uplifter',        get label() { return tr("Uplifter"); } },
+      { value: 'reverse',         get label() { return tr("Reverse"); } },
+      { value: 'ambience',        get label() { return tr("Ambience"); } },
+      { value: 'texture',         get label() { return tr("Texture"); } },
+      { value: 'noise',           get label() { return tr("Noise"); } },
+      { value: 'glitch',          get label() { return tr("Glitch"); } },
+      { value: 'foley',           get label() { return tr("Foley"); } },
+      { value: 'transition',      get label() { return tr("Transition"); } },
+      { value: 'field_recording', get label() { return tr("Field Rec"); } },
     ],
   },
   {
-    label: 'Vocal',
+    get label() { return tr("Vocal"); },
     items: [
-      { value: 'hook',   label: 'Hook' },
-      { value: 'adlib',  label: 'Ad-lib' },
-      { value: 'choir',  label: 'Choir' },
-      { value: 'chant',  label: 'Chant' },
-      { value: 'rap',    label: 'Rap' },
-      { value: 'spoken', label: 'Spoken' },
+      { value: 'hook',   get label() { return tr("Hook"); } },
+      { value: 'adlib',  get label() { return tr("Ad-lib"); } },
+      { value: 'choir',  get label() { return tr("Choir"); } },
+      { value: 'chant',  get label() { return tr("Chant"); } },
+      { value: 'rap',    get label() { return tr("Rap"); } },
+      { value: 'spoken', get label() { return tr("Spoken"); } },
     ],
   },
   {
-    label: 'Format',
+    get label() { return tr("Format"); },
     items: [
-      { value: 'loop',    label: 'Loop' },
-      { value: 'oneshot', label: 'One-shot' },
-      { value: 'fill',    label: 'Fill' },
-      { value: 'buildup', label: 'Buildup' },
-      { value: 'drop',    label: 'Drop' },
-      { value: 'break',   label: 'Break' },
-      { value: 'intro',   label: 'Intro' },
-      { value: 'outro',   label: 'Outro' },
+      { value: 'loop',    get label() { return tr("Loop"); } },
+      { value: 'oneshot', get label() { return tr("One-shot"); } },
+      { value: 'fill',    get label() { return tr("Fill"); } },
+      { value: 'buildup', get label() { return tr("Buildup"); } },
+      { value: 'drop',    get label() { return tr("Drop"); } },
+      { value: 'break',   get label() { return tr("Break"); } },
+      { value: 'intro',   get label() { return tr("Intro"); } },
+      { value: 'outro',   get label() { return tr("Outro"); } },
     ],
   },
   {
-    label: 'Character',
+    get label() { return tr("Character"); },
     items: [
-      { value: 'punchy',    label: 'Punchy' },
-      { value: 'fat',       label: 'Fat' },
-      { value: 'tight',     label: 'Tight' },
-      { value: 'dark',      label: 'Dark' },
-      { value: 'bright',    label: 'Bright' },
-      { value: 'warm',      label: 'Warm' },
-      { value: 'hard',      label: 'Hard' },
-      { value: 'soft',      label: 'Soft' },
-      { value: 'distorted', label: 'Distorted' },
-      { value: 'saturated', label: 'Saturated' },
-      { value: 'layered',   label: 'Layered' },
-      { value: 'dry',       label: 'Dry' },
-      { value: 'wet',       label: 'Wet' },
-      { value: 'pitched',   label: 'Pitched' },
+      { value: 'punchy',    get label() { return tr("Punchy"); } },
+      { value: 'fat',       get label() { return tr("Fat"); } },
+      { value: 'tight',     get label() { return tr("Tight"); } },
+      { value: 'dark',      get label() { return tr("Dark"); } },
+      { value: 'bright',    get label() { return tr("Bright"); } },
+      { value: 'warm',      get label() { return tr("Warm"); } },
+      { value: 'hard',      get label() { return tr("Hard"); } },
+      { value: 'soft',      get label() { return tr("Soft"); } },
+      { value: 'distorted', get label() { return tr("Distorted"); } },
+      { value: 'saturated', get label() { return tr("Saturated"); } },
+      { value: 'layered',   get label() { return tr("Layered"); } },
+      { value: 'dry',       get label() { return tr("Dry"); } },
+      { value: 'wet',       get label() { return tr("Wet"); } },
+      { value: 'pitched',   get label() { return tr("Pitched"); } },
     ],
   },
 ];
@@ -150,32 +132,32 @@ const SCALES: KeyScale[] = ['major', 'minor'];
 const SMART_COMBOS: Array<{ value: SmartCombo; label: string; description: string; emoji: string }> = [
   {
     value: 'global_tech',
-    label: 'Global Tech',
-    description: 'World melodies + House groove (122–126 BPM)',
+    get label() { return tr("Global Tech"); },
+    get description() { return tr("World melodies + House groove (122–126 BPM)"); },
     emoji: '🌍',
   },
   {
     value: 'aggressive_color',
-    label: 'Aggressive Color',
-    description: 'Future Bass + Dubstep Glitch (high energy, synthetic)',
+    get label() { return tr("Aggressive Color"); },
+    get description() { return tr("Future Bass + Dubstep Glitch (high energy, synthetic)"); },
     emoji: '⚡',
   },
   {
     value: 'retro_tape',
-    label: 'Retro Tape',
-    description: 'Warm vocals + analog textures (organic, wet)',
+    get label() { return tr("Retro Tape"); },
+    get description() { return tr("Warm vocals + analog textures (organic, wet)"); },
     emoji: '📼',
   },
   {
     value: 'transitional_impact',
-    label: 'Transitional Impact',
-    description: 'Risers, sweeps & downlifters (FX transitions)',
+    get label() { return tr("Transitional Impact"); },
+    get description() { return tr("Risers, sweeps & downlifters (FX transitions)"); },
     emoji: '🚀',
   },
   {
     value: 'rhythm_construction',
-    label: 'Rhythm Construction',
-    description: 'Drum fills + buildups at 125–152 BPM',
+    get label() { return tr("Rhythm Construction"); },
+    get description() { return tr("Drum fills + buildups at 125–152 BPM"); },
     emoji: '🥁',
   },
 ];
@@ -216,7 +198,7 @@ export function FilterSidebar() {
       <div className="p-4 space-y-6">
 
         {/* ── Smart Combos ── */}
-        <Section title="Smart Combos">
+        <Section title={tr("Smart Combos")}>
           <div className="space-y-1">
             {SMART_COMBOS.map((combo) => (
               <button
@@ -239,7 +221,7 @@ export function FilterSidebar() {
         </Section>
 
         {/* ── Type ── */}
-        <Section title="Type">
+        <Section title={tr("Type")}>
           <div className="flex flex-wrap gap-1.5">
             {TYPES.map((t) => (
               <Pill
@@ -258,20 +240,20 @@ export function FilterSidebar() {
           <div className="flex items-center gap-2">
             <NumberInput
               value={filters.bpmMin}
-              placeholder="Min"
+              placeholder={tr("Min")}
               onChange={(v) => setBpmRange(v, filters.bpmMax)}
             />
             <span className="text-gray-500">–</span>
             <NumberInput
               value={filters.bpmMax}
-              placeholder="Max"
+              placeholder={tr("Max")}
               onChange={(v) => setBpmRange(filters.bpmMin, v)}
             />
           </div>
         </Section>
 
         {/* ── Key ── */}
-        <Section title="Key">
+        <Section title={tr("Key")}>
           <div className="grid grid-cols-4 gap-1.5">
             {CHROMATIC_KEYS.map((k) => (
               <Pill
@@ -290,18 +272,18 @@ export function FilterSidebar() {
                 active={filters.scales.includes(s)}
                 onClick={() => toggleScale(s)}
               >
-                {s}
+                {metadataLabel(s)}
               </Pill>
             ))}
           </div>
         </Section>
 
         {/* ── Smart Tags ── */}
-        <Section title="Smart Tags" badge={activeSmartTagCount > 0 ? activeSmartTagCount : undefined}>
+        <Section title={tr("Smart Tags")} badge={activeSmartTagCount > 0 ? activeSmartTagCount : undefined}>
           {/* Energy */}
           <div className="mb-3">
             <p className="mb-1 text-[10px] font-semibold uppercase tracking-widest text-gray-500">
-              Energy
+              {tr("Energy")}
             </p>
             <div className="flex gap-1.5">
               {(['high', 'low'] as const).map((level) => {
@@ -318,7 +300,7 @@ export function FilterSidebar() {
                     }`}
                   >
                     <span>{level === 'high' ? '⚡' : '🌊'}</span>
-                    <span className="capitalize">{level}</span>
+                    <span className="capitalize">{metadataLabel(level)}</span>
                     {count > 0 && (
                       <span className="mono text-[10px] text-gray-500">{count.toLocaleString()}</span>
                     )}
@@ -331,7 +313,7 @@ export function FilterSidebar() {
           {/* Texture */}
           <div className="mb-3">
             <p className="mb-1 text-[10px] font-semibold uppercase tracking-widest text-gray-500">
-              Texture
+              {tr("Texture")}
             </p>
             <div className="flex gap-1.5">
               {(['organic', 'synthetic'] as const).map((tex) => {
@@ -348,7 +330,7 @@ export function FilterSidebar() {
                     }`}
                   >
                     <span>{tex === 'organic' ? '🌿' : '🔧'}</span>
-                    <span className="capitalize">{tex}</span>
+                    <span className="capitalize">{metadataLabel(tex)}</span>
                     {count > 0 && (
                       <span className="mono text-[10px] text-gray-500">{count.toLocaleString()}</span>
                     )}
@@ -361,7 +343,7 @@ export function FilterSidebar() {
           {/* Space */}
           <div className="mb-3">
             <p className="mb-1 text-[10px] font-semibold uppercase tracking-widest text-gray-500">
-              Space
+              {tr("Space")}
             </p>
             <div className="flex gap-1.5">
               {(['dry', 'wet'] as const).map((sp) => {
@@ -378,7 +360,7 @@ export function FilterSidebar() {
                     }`}
                   >
                     <span>{sp === 'dry' ? '🏜️' : '💧'}</span>
-                    <span className="capitalize">{sp}</span>
+                    <span className="capitalize">{metadataLabel(sp)}</span>
                     {count > 0 && (
                       <span className="mono text-[10px] text-gray-500">{count.toLocaleString()}</span>
                     )}
@@ -391,13 +373,13 @@ export function FilterSidebar() {
           {/* Role */}
           <div>
             <p className="mb-1 text-[10px] font-semibold uppercase tracking-widest text-gray-500">
-              Role
+              {tr("Role")}
             </p>
             <div className="flex flex-wrap gap-1.5">
               {([
-                { value: 'foundation', label: 'Foundation', emoji: '🏗️' },
-                { value: 'top_end',    label: 'Top End',    emoji: '✨' },
-                { value: 'ear_candy',  label: 'Ear Candy',  emoji: '🍬' },
+                { value: 'foundation', label: tr("Foundation"), emoji: '🏗️' },
+                { value: 'top_end',    label: tr("Top End"),    emoji: '✨' },
+                { value: 'ear_candy',  label: tr("Ear Candy"),  emoji: '🍬' },
               ] as const).map((r) => {
                 const count = (facets?.roles ?? []).find((f) => f.value === r.value)?.count ?? 0;
                 const active = filters.roles.includes(r.value);
@@ -424,17 +406,14 @@ export function FilterSidebar() {
         </Section>
 
         {/* ── Instrument — driven entirely by live facet counts ── */}
-        <Section title="Instrument">
+        <Section title={tr("Instrument")}>
           <div className="space-y-0.5">
             {/* Show instruments that actually exist in the library (count > 0),
                 plus any that are currently selected (so they can be deselected) */}
             {(facets?.instruments ?? [])
               .filter((f) => f.count > 0 || filters.instruments.includes(f.value))
               .map((f) => {
-                const label =
-                  INSTRUMENT_LABELS[f.value] ??
-                  // Capitalise unknown values gracefully
-                  f.value.charAt(0).toUpperCase() + f.value.slice(1);
+                const label = f.value;
                 return (
                   <CheckRow
                     key={f.value}
@@ -446,14 +425,14 @@ export function FilterSidebar() {
                 );
               })}
             {(facets?.instruments ?? []).length === 0 && (
-              <p className="text-xs text-gray-600">No instruments detected yet</p>
+              <p className="text-xs text-gray-600">{tr("No instruments detected yet")}</p>
             )}
           </div>
         </Section>
 
         {/* ── Sound Type — grouped checkbox list with counts ── */}
         <Section
-          title="Sound Type"
+          title={tr("Sound Type")}
           badge={activeSubtypeCount > 0 ? activeSubtypeCount : undefined}
         >
           <div className="space-y-4">
@@ -513,7 +492,7 @@ export function FilterSidebar() {
             onClick={resetFilters}
             className="w-full rounded-md border border-gray-700 py-1.5 text-xs text-gray-400 transition-colors hover:border-gray-500 hover:text-gray-200"
           >
-            Clear all filters
+            {tr("Clear all filters")}
           </button>
         )}
 

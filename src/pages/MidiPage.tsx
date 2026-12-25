@@ -1,3 +1,4 @@
+import { tr } from '../studio/i18n';
 import { useEffect, useRef, useState } from 'react';
 import { AssetGrid } from '../components/asset/AssetGrid';
 import { BrowserToolbar } from '../components/browser/BrowserToolbar';
@@ -58,16 +59,16 @@ export function MidiPage() {
         showTypeTabs={false}
         showKeyFilter={false}
         showBpmFilter
-        searchPlaceholder="Search MIDI files, packs, instruments…"
+        searchPlaceholder={tr("Search MIDI files, packs, instruments…")}
       />
       <div ref={scrollRef} className="min-h-0 flex-1 overflow-auto">
         {isLoading && assets.length === 0 ? (
           <div className="flex h-full items-center justify-center text-gray-500">
-            Loading...
+            {tr("Loading...")}
           </div>
         ) : assets.length === 0 ? (
           <div className="flex h-full items-center justify-center text-gray-500">
-            No MIDI files indexed.
+            {tr("No MIDI files indexed.")}
           </div>
         ) : (
           <AssetGrid

@@ -1,3 +1,5 @@
+import { metadataLabel } from '../../studio/metadataLabels';
+import { tr, language, useLanguage } from '../../studio/i18n';
 import { useState, useRef, memo, useMemo } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
@@ -5,22 +7,22 @@ import type { Asset } from "../../types";
 import {
   Heart,
   HeartAdd,
-  Play,
-  Stop,
   Music,
   Cpu,
   DocumentText,
   Element3,
   More,
 } from "../ui/icons";
+import { OrganizeButton } from "../../studio/Studio";
 import { Checkbox } from "../ui/Checkbox";
 import { WaveformViewer } from "./WaveformViewer";
 import { MidiViewer } from "./MidiViewer";
 import { DawBadge } from "./DawBadge";
+import { PlaybackGlyph } from "../ui/PlaybackGlyph";
 import { PackCover } from "./PackCover";
 import { DawIcon, hasDawIcon } from "./DawIcon";
 import { usePlayerStore } from "../../stores/playerStore";
-import { heardProgress, usePlayHistoryStore } from "../../stores/playHistoryStore";
+import { rowHeight, coverSize } from "./rowMetrics";
 import { assetService } from "../../services/assetService";
 import { projectService } from "../../services/projectService";
 import { dragService } from "../../services/dragService";
@@ -92,25 +94,19 @@ export const AssetRow = memo(function AssetRow({
   showFolderColumn = false,
   compact = false,
 }: AssetRowProps) {
-  // Tier 1: ref-stable fields every row needs. Shallow-compared so a
-  // currentTime tick doesn't invalidate this selector for any row.
-  const { current, isPlaying, play, stop, resume } = usePlayerStore(
+  useLanguage();
+  const hasPreview = showWaveform && viewType !== 'preset' && viewType !== 'project';
+  // The preview canvas owns time updates. Only the outgoing and incoming rows
+  // need to change their styling when playback switches files.
+  const { isActive, isActivePlaying, play, stop, resume } = usePlayerStore(
     useShallow((s) => ({
-      current: s.currentAsset,
-      isPlaying: s.isPlaying,
+      isActive: s.currentAsset?.id === asset.id,
+      isActivePlaying: s.currentAsset?.id === asset.id && s.isPlaying,
       play: s.play,
-      pause: s.pause,
       stop: s.stop,
       resume: s.resume,
     })),
   );
-
-  const isActive = current?.id === asset.id;
-
-  // Tier 2: time-tick fields only the active row subscribes to.
-  // Non-active rows always see 0 here — no re-render on every 50ms tick.
-  const currentTime = usePlayerStore((s) => (isActive ? s.currentTime : 0));
-  const duration = usePlayerStore((s) => (isActive ? s.duration : 0));
 
   const qc = useQueryClient();
   const { labels, applied: appliedLabels, toggle: toggleLabel } = useAssetLabels(asset);
@@ -133,36 +129,15 @@ export const AssetRow = memo(function AssetRow({
   // the toggle below decide what that press means.
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
-  const isActivePlaying = isActive && isPlaying;
   const canPlay = asset.type !== "preset" && asset.type !== "project";
   const canOpenInDaw = asset.type === "project";
-
-  // Progress comes straight from the store. The audio engine drives currentTime
-  // via usePlayer's onTimeUpdate hook, so the store is always within ~50ms of
-  // the engine — no need to poll the engine directly from each row.
-  const livePlayed =
-    isActive && asset.type === "sample" && duration > 0
-      ? Math.min(1, Math.max(0, currentTime / duration))
-      : 0;
-
-  // A row that is not the live one still shows how far through it this session
-  // got, which is what makes a folder you have already worked through legible
-  // at a glance rather than a wall of identical waveforms.
-  //
-  // Only the counter is subscribed to, and it moves once per sample you leave
-  // — never per tick. That distinction is the whole reason the fractions live
-  // in a Map instead of in the store: the playhead must not reach a row that
-  // is not playing, which is what the two selectors above exist to prevent.
-  usePlayHistoryStore((s) => s.epoch);
-  const progress =
-    livePlayed > 0 ? livePlayed : isActivePlaying ? 0 : heardProgress(asset.id);
 
   // Start (or seek) this row at a 0–1 position along its length.
   const playFrom = (fraction: number) => {
     if (isActive) {
       const { seekTo, duration: d } = usePlayerStore.getState();
       if (seekTo && d > 0) seekTo(fraction * d);
-      if (!isPlaying) resume();
+      if (!isActivePlaying) resume();
       return;
     }
     const isEdited = isEditorOpen && asset.type === "sample";
@@ -181,7 +156,7 @@ export const AssetRow = memo(function AssetRow({
 
   const toggleRowPlayback = () => {
     if (isActive) {
-      isPlaying ? stop() : resume();
+      isActivePlaying ? stop() : resume();
     } else {
       playFrom(0);
     }
@@ -335,8 +310,20 @@ export const AssetRow = memo(function AssetRow({
     return dir.split("/").filter(Boolean).slice(-2).join("/");
   })();
 
-  const categoryLabel =
-    [asset.instrument, asset.subtype].filter(Boolean).join(" · ") || asset.type;
+  const category = [asset.instrument, asset.subtype].filter(Boolean).join(" · ");
+  const description = asset.type === "sample"
+    ? appliedLabels.map((label) => label.name).join(" · ") || category
+    : category || metadataLabel(asset.type);
+  const format = [
+    asset.extension.toUpperCase(),
+    asset.sampleRate ? asset.sampleRate / 1000 + " kHz" : null,
+  ].filter(Boolean).join(" · ");
+  const channels = asset.channels === 1 ? tr("单声道") : asset.channels === 2 ? tr("立体声")
+    : asset.channels ? asset.channels + tr(" 声道") : null;
+  const spec = [format, channels].filter(Boolean).join(" · ");
+  // Reserve the second line even while tags load or the format moves
+  // to a dedicated column. Filenames stay aligned across mixed libraries.
+  const details = description || asset.packName || folderName || format;
   const displayName =
     asset.type === "preset"
       ? asset.filename.replace(/\.[^.]+$/, "")
@@ -364,7 +351,7 @@ export const AssetRow = memo(function AssetRow({
   const menuItems: ContextMenuItem[] = useMemo(() => [
     // ── Selection ──
     {
-      label: isMultiSelected ? "Deselect" : "Select (add to bulk)",
+      label: isMultiSelected ? tr("Deselect") : tr("Select (add to bulk)"),
       onSelect: () => toggleSelection(asset.id),
     },
     { label: "—", disabled: true, onSelect: () => {} },
@@ -372,7 +359,7 @@ export const AssetRow = memo(function AssetRow({
     ...(canPlay
       ? [
           {
-            label: isActivePlaying ? "Stop" : isActive ? "Resume" : "Play",
+            label: isActivePlaying ? tr("Stop") : isActive ? tr("Resume") : tr("Play"),
             onSelect: () =>
               togglePlay({ stopPropagation: () => {} } as React.MouseEvent),
           },
@@ -381,20 +368,20 @@ export const AssetRow = memo(function AssetRow({
     ...(canOpenInDaw
       ? [
           {
-            label: "Open in DAW",
+            label: tr("Open in DAW"),
             onSelect: openInDaw,
           },
         ]
       : []),
     // ── Discovery ──
     {
-      label: "Find similar sounds",
+      label: tr("Find similar sounds"),
       onSelect: () => useUiStore.getState().openDetail(asset.id),
       disabled: asset.type === "project",
     },
     // ── Favorites ──
     {
-      label: asset.isFavorite ? "Remove from favorites" : "Add to favorites",
+      label: asset.isFavorite ? tr("Remove from favorites") : tr("Add to favorites"),
       onSelect: () =>
         toggleFav({ stopPropagation: () => {} } as React.MouseEvent),
     },
@@ -402,34 +389,34 @@ export const AssetRow = memo(function AssetRow({
     { label: "—", disabled: true, onSelect: () => {} },
     // ── File operations ──
     {
-      label: "Copy file path",
+      label: tr("Copy file path"),
       onSelect: () => navigator.clipboard.writeText(asset.path).catch(() => {}),
     },
     {
-      label: "Reveal in Finder",
+      label: tr("Reveal in Finder"),
       onSelect: () => revealItemInDir(asset.path).catch(() => {}),
     },
     {
-      label: "Drag to DAW",
+      label: tr("Drag to DAW"),
       onSelect: () =>
         dragService.startFileDrag([asset.path], { packRoot }).catch(() => {}),
     },
     // ── Navigation ──
     {
-      label: folderName ? `Go to ${folderName}` : "Go to folder",
+      label: folderName ? tr("Go to {0}", folderName) : tr("Go to folder"),
       onSelect: goToFolder,
       disabled: !assetFolder,
     },
     ...(packIsElsewhere
       ? [
           {
-            label: packName ? `Go to pack · ${packName}` : "Go to pack folder",
+            label: packName ? tr("Go to pack · {0}", packName) : tr("Go to pack folder"),
             onSelect: () => navigateTo(packRoot),
           },
         ]
       : []),
     {
-      label: "Open detail view",
+      label: tr("Open detail view"),
       onSelect: () => onOpenDetail?.(asset),
       disabled: !onOpenDetail,
     },
@@ -444,13 +431,13 @@ export const AssetRow = memo(function AssetRow({
       },
     })),
     {
-      label: "New label\u2026",
+      label: tr("New label…"),
       onSelect: () => setLabelModalOpen(true),
     },
   // `asset.userTags` is in here because the ticks are read from it: without
   // it the menu keeps showing the state from before the optimistic patch.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  ], [asset.id, asset.isFavorite, asset.path, asset.type, asset.userTags, isActive, isActivePlaying, isMultiSelected, packRoot, onOpenDetail, labels, appliedLabels, toggleLabel]);
+  ], [language(), asset.id, asset.isFavorite, asset.path, asset.type, asset.userTags, isActive, isActivePlaying, isMultiSelected, packRoot, onOpenDetail, labels, appliedLabels, toggleLabel]);
 
   const openMenuAt = (x: number, y: number) => {
     setMenu({ x, y });
@@ -458,20 +445,22 @@ export const AssetRow = memo(function AssetRow({
 
   return (
     <div
-      className={`group flex items-center border-b border-gray-700/50 px-2 transition-colors sm:px-3 ${
+      className={`group st-asset flex items-center px-2 sm:px-3 ${
         canPlay ? "cursor-pointer" : ""
       } ${
-        isLast ? "border-b-transparent" : ""
+        isLast ? "" : "st-divider"
       } ${
-        isMultiSelected
-          ? "bg-stack-fire/20 ring-1 ring-inset ring-stack-fire/30"
-          : isActive
-            ? "bg-stack-fire/10"
+        isActivePlaying
+          ? "bg-stack-fire/10"
+          : isMultiSelected
+            ? "bg-gray-700 ring-1 ring-inset ring-gray-600"
             : isSelected
               ? "bg-gray-700/40"
-              : "group-hover:bg-gray-800/70"
+              : "hover:bg-gray-800/70"
       }`}
-      style={{ height: compact ? 40 : 64 }}
+      style={{ height: rowHeight(compact) }}
+      data-playing={isActivePlaying}
+      data-preview-band={hasPreview ? (showKeyBadge || showBpmBadge ? 'music' : 'standard') : undefined}
       draggable
       onDragStart={(e) => {
         e.preventDefault();
@@ -550,17 +539,17 @@ export const AssetRow = memo(function AssetRow({
     >
       {/* ══ CHECKBOX: leftmost column, always present ══ */}
       <div
-        className={`mr-1 flex w-7 shrink-0 items-center justify-center transition-opacity sm:mr-2 sm:w-10 ${
+        className={`mr-1 flex w-7 shrink-0 items-center justify-center sm:mr-2 sm:w-7 ${
           isMultiSelected || hasAnySelection
             ? "opacity-100"
-            : "opacity-20 group-hover:opacity-100"
+            : "st-reveal"
         }`}
         onClick={(e) => e.stopPropagation()}
       >
         <Checkbox
           checked={isMultiSelected}
           onChange={() => toggleSelection(asset.id)}
-          aria-label={isMultiSelected ? "Deselect sample" : "Select sample"}
+          aria-label={isMultiSelected ? tr("Deselect sample") : tr("Select sample")}
         />
       </div>
 
@@ -568,7 +557,8 @@ export const AssetRow = memo(function AssetRow({
       <div
         // Width comes from a custom property the header's resize handle
         // writes, so a drag restyles this cell without re-rendering the row.
-        className="flex min-w-[120px] items-center gap-2 sm:min-w-[200px] sm:gap-3"
+        className="flex min-w-[120px] items-center gap-2 sm:min-w-[200px] sm:gap-2"
+        data-column-name=""
         style={nameCellStyle}
       >
         {/* Artwork — clean, no overlay */}
@@ -577,20 +567,21 @@ export const AssetRow = memo(function AssetRow({
             e.stopPropagation();
             goToFolder();
           }}
-          className="shrink-0 overflow-hidden rounded-md focus:outline-none focus:ring-1 focus:ring-stack-fire"
-          title={folderName ? `Go to ${folderName}` : "Go to folder"}
-          aria-label="Go to folder"
+          style={{width:coverSize(compact),height:coverSize(compact)}}
+          className="flex shrink-0 overflow-hidden rounded focus:outline-none focus-visible:ring-1 focus-visible:ring-stack-fire"
+          title={folderName ? tr("打开 {0}", folderName) : tr("打开所在文件夹")}
+          aria-label={tr("Go to folder")}
         >
           {showsDawIcon ? (
             <span
               className="flex items-center justify-center rounded-md bg-gray-800"
-              style={{ width: compact ? 28 : 42, height: compact ? 28 : 42 }}
+              style={{ width: coverSize(compact), height: coverSize(compact) }}
               title={projectDaw ?? undefined}
             >
-              <DawIcon daw={projectDaw} size={compact ? 16 : 22} />
+              <DawIcon daw={projectDaw} size={compact ? 14 : 18} />
             </span>
           ) : (
-            <PackCover packRoot={packRoot} packName={asset.packName} size={compact ? 28 : 42} />
+            <PackCover asset={asset} packRoot={packRoot} packName={asset.packName} size={coverSize(compact)} />
           )}
         </button>
 
@@ -598,18 +589,14 @@ export const AssetRow = memo(function AssetRow({
         {canPlay ? (
           <button
             onClick={togglePlay}
-            className={`flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-md transition-colors ${
+            className={`-mx-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md transition-colors hover:bg-gray-700/60 focus-visible:ring-1 focus-visible:ring-stack-fire ${
               isActivePlaying
                 ? "text-stack-fire"
-                : "text-gray-400 group-hover:text-stack-white"
+                : "text-gray-300 group-hover:text-stack-white"
             }`}
-            aria-label={isActivePlaying ? "Stop" : "Play"}
+            aria-label={isActivePlaying ? tr("Stop") : tr("Play")}
           >
-            {isActivePlaying ? (
-              <Stop size={14} variant="Linear" color="currentColor" />
-            ) : (
-              <Play size={14} variant="Linear" color="currentColor" />
-            )}
+            <PlaybackGlyph playing={isActivePlaying} />
           </button>
         ) : canOpenInDaw ? (
           <button
@@ -617,20 +604,20 @@ export const AssetRow = memo(function AssetRow({
               e.stopPropagation();
               openProjectTimeline();
             }}
-            className={`flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-md transition-colors ${
+            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md transition-colors ${
               "text-gray-400 group-hover:text-stack-fire"
             }`}
-            aria-label="Open project timeline"
-            title="Open project timeline"
+            aria-label={tr("Open project timeline")}
+            title={tr("Open project timeline")}
           >
             <Element3 size={14} variant="Linear" color="currentColor" />
           </button>
         ) : (
-          <div className="h-7 w-7 sm:h-8 sm:w-8 shrink-0" />
+          <div className="h-7 w-7 sm:h-7 sm:w-7 shrink-0" />
         )}
 
         {/* Filename + category */}
-        <div className="flex min-w-0 flex-col justify-center">
+        <div className="st-row-caption">
           <button
             type="button"
             onClick={(e) => {
@@ -641,29 +628,26 @@ export const AssetRow = memo(function AssetRow({
               }
               toggleDetail(asset.id);
             }}
-            className={`truncate text-left text-xs sm:text-sm font-medium leading-tight hover:underline focus:underline focus:outline-none ${
-              isDetailOpen
-                ? "text-stack-fire"
-                : isActive
-                  ? "text-stack-fire"
-                  : "text-stack-white"
+            className={`st-filename text-left text-xs sm:text-sm font-medium focus:outline-none ${
+              isActivePlaying ? "text-stack-fire" : "text-stack-white"
             }`}
             title={
               asset.type === "project"
-                ? "Open project timeline"
+                ? tr("Open project timeline")
                 : isDetailOpen
-                  ? "Close details"
-                  : "Show details"
+                  ? displayName + tr(" · 收起详情")
+                  : displayName + tr(" · 查看详情")
             }
+            aria-label={displayName}
             aria-expanded={isDetailOpen}
           >
-            {displayName}
+            <span>{displayName}</span>
           </button>
           {!compact && (
-            <div className="mt-0.5 flex items-center gap-1.5 leading-tight">
-              <span className="truncate text-xs capitalize text-gray-500">
-                {categoryLabel}
-              </span>
+            <div
+              className="st-row-meta mt-0.5 flex min-w-0 items-center gap-1.5"
+            >
+              <span className="truncate text-xs text-gray-400" title={details}>{details}</span>
               <LabelDots labels={appliedLabels} />
             </div>
           )}
@@ -671,7 +655,7 @@ export const AssetRow = memo(function AssetRow({
       </div>
 
       {/* ══ CENTRE: type-specific columns ══ */}
-      <div className="flex min-w-0 flex-[1.15] items-center justify-center gap-1 px-1 max-sm:flex-none sm:gap-3 sm:px-4">
+      <div data-column-absorb="" className="flex min-w-0 flex-[0.92] items-center justify-center gap-1 px-1 max-sm:flex-none sm:gap-3 sm:px-4">
         {viewType === "preset" ? (
           /* Presets: Plugin only */
           <div className="flex flex-1 items-center justify-end pr-2 text-xs sm:text-sm text-gray-300">
@@ -690,7 +674,7 @@ export const AssetRow = memo(function AssetRow({
               {!showsDawIcon && <DawBadge meta={asset.meta as ProjectMeta} />}
             </div>
             <div
-              className="mono shrink-0 text-right text-xs sm:text-sm text-gray-500"
+              className="mono shrink-0 text-right text-xs sm:text-sm text-gray-400"
               style={cellWidthStyle("date")}
             >
               {formatProjectDate(asset.updatedAt)}
@@ -700,18 +684,17 @@ export const AssetRow = memo(function AssetRow({
           /* Samples / MIDI / Favorites: Waveform · Time · Key · BPM */
           <>
             {showWaveform && (
-              <div className="hidden lg:flex flex-1 min-w-0 overflow-hidden items-center">
+              <div data-column-wave="" className="flex-1 min-w-0 overflow-hidden items-center">
                 {asset.type === "sample" ? (
                   <WaveformViewer
                     assetId={asset.id}
-                    height={compact ? 20 : 36}
-                    progress={progress}
+                    height={compact ? 18 : 24}
                     onSeek={playFrom}
                   />
                 ) : asset.type === "midi" ? (
                   <MidiViewer
                     notes={(asset.meta as MidiMeta)?.pianoRoll ?? NO_NOTES}
-                    height={compact ? 20 : 36}
+                    height={compact ? 18 : 24}
                   />
                 ) : (
                   <div className={`flex w-full items-center justify-center rounded-lg bg-gray-800 ${compact ? "h-5" : "h-9"}`}>
@@ -727,8 +710,8 @@ export const AssetRow = memo(function AssetRow({
 
             {showTimeBadge && (
               <div
-                className="mono hidden shrink-0 text-right text-xs text-gray-500 sm:block sm:text-sm"
-                style={cellWidthStyle("time")}
+                className="mono hidden shrink-0 text-right text-xs text-gray-300 sm:block"
+                data-column-time="" style={cellWidthStyle("time")}
               >
                 {formatDuration(asset.durationMs)}
               </div>
@@ -737,7 +720,7 @@ export const AssetRow = memo(function AssetRow({
             {showKeyBadge && (
               <div
                 className="mono shrink-0 text-center text-xs sm:text-sm"
-                style={cellWidthStyle("key")}
+                data-column-key="" style={cellWidthStyle("key")}
               >
                 {asset.keyNote ? (
                   <span className="text-stack-white font-medium">
@@ -752,7 +735,7 @@ export const AssetRow = memo(function AssetRow({
             {showBpmBadge && (
               <div
                 className="mono shrink-0 text-center text-xs sm:text-sm"
-                style={cellWidthStyle("bpm")}
+                data-column-bpm="" style={cellWidthStyle("bpm")}
               >
                 {asset.bpm != null ? (
                   <span className="text-stack-white font-medium">
@@ -774,27 +757,35 @@ export const AssetRow = memo(function AssetRow({
             e.stopPropagation();
             goToFolder();
           }}
-          className="mono hidden shrink-0 truncate text-left text-[11px] text-gray-500 transition-colors hover:text-stack-white xl:block"
-          style={cellWidthStyle("folder")}
+          className="hidden shrink-0 truncate pl-3 text-left text-xs text-gray-300 transition-colors hover:text-stack-white xl:block"
+          data-column-folder="" style={cellWidthStyle("folder")}
           title={asset.path}
         >
           {folderLabel}
         </button>
       )}
 
+      {hasPreview && (
+        <span data-column-spec="" className="mono hidden truncate text-xs text-gray-400" title={spec}>
+          {spec}
+        </span>
+      )}
+
       {/* ══ RIGHT: Favorite · More ══ */}
       <div
         className="flex min-w-[44px] shrink-0 items-center justify-end gap-0.5 sm:min-w-[50px] sm:gap-1"
-        style={{ width: "auto" }}
+        data-column-actions=""
       >
+        <OrganizeButton id={asset.id} />
         <button
           onClick={toggleFav}
           className={`shrink-0 rounded-lg p-2.5 transition-colors sm:p-1.5 ${
             asset.isFavorite
-              ? "text-stack-fire"
-              : "text-gray-600 hover:text-stack-white"
+              ? "text-gray-200"
+              : "st-reveal text-gray-300 hover:text-stack-white"
           }`}
-          aria-label={asset.isFavorite ? "Unfavorite" : "Favorite"}
+          title={asset.isFavorite ? tr("取消收藏") : tr("收藏")}
+          aria-label={asset.isFavorite ? tr("Unfavorite") : tr("Favorite")}
         >
           {asset.isFavorite ? (
             <HeartAdd size={16} variant="Bulk" color="currentColor" />
@@ -817,8 +808,9 @@ export const AssetRow = memo(function AssetRow({
             ).getBoundingClientRect();
             openMenuAt(rect.left, rect.bottom);
           }}
-          className="hidden sm:flex shrink-0 rounded-lg p-1.5 text-gray-600 opacity-0 transition-all group-hover:opacity-100 hover:bg-gray-700 hover:text-stack-white"
-          aria-label="More options"
+          className="hidden sm:flex shrink-0 rounded-md p-1.5 text-gray-400 transition-colors hover:bg-gray-700 hover:text-stack-white"
+          title={tr("更多操作")}
+          aria-label={tr("More options")}
         >
           <More size={18} variant="Linear" color="currentColor" />
         </button>

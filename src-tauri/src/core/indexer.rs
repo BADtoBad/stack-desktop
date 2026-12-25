@@ -635,8 +635,9 @@ impl Indexer {
             })
             .unwrap_or_default();
         let loop_type_value = if asset_type == "sample" {
-            loop_type::classify(&filename, &parent_dirs, eff_bpm, duration_ms)
-                .map(|t| t.as_str().to_string())
+            crate::commands::catalog::source_type(content_hash.as_deref(), &path_str, &filename)
+                .or_else(|| loop_type::classify(&filename, &parent_dirs, eff_bpm, duration_ms)
+                    .map(|t| t.as_str().to_string()))
         } else {
             None
         };

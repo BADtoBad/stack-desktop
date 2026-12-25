@@ -1,3 +1,4 @@
+import { tr } from '../../studio/i18n';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 
 // Resolved on use, not at import: getCurrentWindow() reads
@@ -10,8 +11,8 @@ export function WindowControls() {
     <div className="no-drag pointer-events-auto group flex items-center gap-2">
       <button
         onClick={() => win().close()}
-        aria-label="Close"
-        title="Close"
+        aria-label={tr("Close")}
+        title={tr("Close")}
         className="flex h-3 w-3 items-center justify-center rounded-full bg-[#FF5F57]"
       >
         <svg viewBox="0 0 8 8" className="h-2 w-2 opacity-0 group-hover:opacity-100">
@@ -25,8 +26,8 @@ export function WindowControls() {
       </button>
       <button
         onClick={() => win().minimize()}
-        aria-label="Minimize"
-        title="Minimize"
+        aria-label={tr("Minimize")}
+        title={tr("Minimize")}
         className="flex h-3 w-3 items-center justify-center rounded-full bg-[#FEBC2E]"
       >
         <svg viewBox="0 0 8 8" className="h-2 w-2 opacity-0 group-hover:opacity-100">
@@ -35,8 +36,8 @@ export function WindowControls() {
       </button>
       <button
         onClick={() => win().toggleMaximize()}
-        aria-label="Maximize"
-        title="Maximize"
+        aria-label={tr("Maximize")}
+        title={tr("Maximize")}
         className="flex h-3 w-3 items-center justify-center rounded-full bg-[#28C840]"
       >
         <svg viewBox="0 0 8 8" className="h-2 w-2 opacity-0 group-hover:opacity-100">

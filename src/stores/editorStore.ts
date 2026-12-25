@@ -1,3 +1,4 @@
+import { tr } from '../studio/i18n';
 import { create } from 'zustand';
 
 export interface Cue {
@@ -17,12 +18,12 @@ export type WaveStyle = 'filled' | 'line';
 export const ACCENT_WAVE_COLOR = 'accent';
 
 export const WAVE_COLORS = [
-  { name: 'Accent', hex: ACCENT_WAVE_COLOR },
-  { name: 'Amber',  hex: '#F5B841' },
-  { name: 'Mint',   hex: '#5FD4A0' },
-  { name: 'Cyan',   hex: '#4FC3F7' },
-  { name: 'Violet', hex: '#B58CF0' },
-  { name: 'White',  hex: '#E8E8E8' },
+  { get name() { return tr("Accent"); }, hex: ACCENT_WAVE_COLOR },
+  { get name() { return tr("Amber"); },  hex: '#F5B841' },
+  { get name() { return tr("Mint"); },   hex: '#5FD4A0' },
+  { get name() { return tr("Cyan"); },   hex: '#4FC3F7' },
+  { get name() { return tr("Violet"); }, hex: '#B58CF0' },
+  { get name() { return tr("White"); },  hex: '#E8E8E8' },
 ] as const;
 
 interface EditorStore {

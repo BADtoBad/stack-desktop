@@ -33,6 +33,8 @@ pub struct WatchedFolder {
 pub struct ScanStats {
     pub total_files: usize,
     pub skipped: usize,
+    #[serde(skip)]
+    pub incomplete: bool,
     pub duration_ms: u64,
 }
 

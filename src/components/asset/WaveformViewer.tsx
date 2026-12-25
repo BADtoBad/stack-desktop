@@ -1,41 +1,33 @@
+import { tr } from '../../studio/i18n';
 import { useRef } from 'react';
 import { useWaveformCanvas, useWaveformData } from '../../hooks/useWaveform';
 
 interface WaveformViewerProps {
   assetId: string;
-  progress?: number;
   className?: string;
   height?: number;
-  preloaded?: number[] | null;
   /** Called with a 0–1 fraction when the user clicks to seek */
   onSeek?: (fraction: number) => void;
 }
 
 export function WaveformViewer({
   assetId,
-  progress = 0,
   className = '',
   height = 40,
-  preloaded,
   onSeek,
 }: WaveformViewerProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  // Only fetch from backend if no preloaded data. The mid-scroll deferral
-  // lives inside the query function, so this component never subscribes to
-  // scroll state and never re-renders because of it.
-  const shouldFetch = !preloaded || preloaded.length === 0;
-  const { data: fetched, isError } = useWaveformData(shouldFetch ? assetId : null);
-  const effective = shouldFetch ? fetched : preloaded;
+  const { data, isError } = useWaveformData(assetId);
 
   // A sample the backend cannot read used to draw the same flat placeholder as
   // one whose waveform has simply not been computed yet, so a file Stack could
   // not decode was indistinguishable from an empty one and from a silent one
   // (issue #21). Saying so is the whole fix: there is nothing to retry and
   // nothing the user did wrong.
-  const failed = shouldFetch && isError;
+  const failed = isError;
 
-  useWaveformCanvas(canvasRef, effective, progress, height);
+  useWaveformCanvas(canvasRef, data, assetId, height);
 
   // There is deliberately no sizing effect here. The canvas is stretched by
   // CSS (`absolute inset-0 h-full w-full`) and measured by the shared
@@ -75,15 +67,15 @@ export function WaveformViewer({
         ref={canvasRef}
         className={`absolute inset-0 h-full w-full ${onSeek ? 'cursor-pointer' : ''}`}
         onPointerDown={handlePointerDown}
-        aria-label="Waveform"
+        aria-label={tr("Waveform")}
       />
       {failed && (
         <div
           className="pointer-events-none absolute inset-0 flex items-center justify-center"
-          title="Stack could not decode this file"
+          title={tr("Stack could not decode this file")}
         >
           <span className="rounded border border-gray-700 bg-gray-800/85 px-1.5 py-0.5 text-[10px] uppercase tracking-widest text-gray-400">
-            couldn&rsquo;t decode
+            {tr("couldn&rsquo;t decode")}
           </span>
         </div>
       )}

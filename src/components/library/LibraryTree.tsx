@@ -1,3 +1,4 @@
+import { tr } from '../../studio/i18n';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { listen } from '@tauri-apps/api/event';
 import { useQueryClient } from '@tanstack/react-query';
@@ -184,18 +185,18 @@ export function LibraryTree() {
     <div className="flex flex-col gap-0.5 p-3" data-tree-path={PLAYGROUND_ROOT}>
       <div className="mb-1 flex items-center gap-2 px-2">
         <h3 className="text-xs font-semibold uppercase tracking-widest text-gray-500">
-          Packs
+          {tr("Packs")}
         </h3>
         {showPlaygroundBadge && (
           <span className="rounded bg-stack-fire/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-widest text-stack-fire">
-            Playground
+            {tr("Playground")}
           </span>
         )}
       </div>
-      {isLoading && <div className="px-2 text-xs text-gray-500">Loading...</div>}
+      {isLoading && <div className="px-2 text-xs text-gray-500">{tr("Loading...")}</div>}
       {!isLoading && roots.length === 0 && (
         <div className="px-2 text-xs text-gray-500">
-          No packs yet. Add a folder to start.
+          {tr("No packs yet. Add a folder to start.")}
         </div>
       )}
       {roots.map((node) => (
@@ -222,7 +223,7 @@ export function LibraryTree() {
           className="pointer-events-none fixed z-[9999] rounded bg-stack-fire px-2 py-1 text-[11px] font-semibold text-black shadow-lg"
           style={{ left: dragPoint.x + 12, top: dragPoint.y + 12 }}
         >
-          Moving folder...
+          {tr("Moving folder...")}
         </div>
       )}
     </div>
@@ -390,7 +391,7 @@ function TreeNodeView({
           onClick={() => setOpen(!open)}
           disabled={!hasChildren}
           className="flex h-6 w-5 shrink-0 items-center justify-center text-gray-500 disabled:opacity-0"
-          aria-label={open ? 'Collapse' : 'Expand'}
+          aria-label={open ? tr("Collapse") : tr("Expand")}
         >
           {hasChildren ? (
             open ? (

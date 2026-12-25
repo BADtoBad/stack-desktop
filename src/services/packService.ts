@@ -17,6 +17,14 @@ function uint8ToBase64(bytes: Uint8Array): string {
 }
 
 export const packService = {
+  getSharedPackCover(packId: string): Promise<string | null> {
+    return invoke('get_shared_pack_cover', { packId });
+  },
+
+  getAssetCover(id: string): Promise<string | null> {
+    return invoke('get_asset_cover', { id });
+  },
+
   getPacks(): Promise<Pack[]> {
     return invoke('get_packs');
   },

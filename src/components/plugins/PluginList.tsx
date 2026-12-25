@@ -1,3 +1,4 @@
+import { tr } from '../../studio/i18n';
 import { useState } from 'react';
 import { revealItemInDir } from '@tauri-apps/plugin-opener';
 import { Badge } from '../ui/Badge';
@@ -15,21 +16,21 @@ export function PluginColumnHeader() {
   return (
     <div className="flex h-8 shrink-0 items-center gap-3 border-b border-gray-700 bg-gray-900 px-6">
       <span style={{ width: COL.format }} className={`${LABEL_CLS} shrink-0`}>
-        Format
+        {tr("Format")}
       </span>
-      <span className={`${LABEL_CLS} min-w-0 flex-1`}>Name</span>
+      <span className={`${LABEL_CLS} min-w-0 flex-1`}>{tr("Name")}</span>
       <span style={{ width: COL.vendor }} className={`${LABEL_CLS} hidden shrink-0 md:block`}>
-        Vendor
+        {tr("Vendor")}
       </span>
-      <span className={`${LABEL_CLS} hidden min-w-0 flex-1 lg:block`}>Path</span>
+      <span className={`${LABEL_CLS} hidden min-w-0 flex-1 lg:block`}>{tr("Path")}</span>
       <span
         style={{ width: COL.size }}
         className={`mono ${LABEL_CLS} shrink-0 text-right`}
       >
-        Size
+        {tr("Size")}
       </span>
       <span style={{ width: COL.kind }} className={`${LABEL_CLS} shrink-0 text-center`}>
-        Type
+        {tr("Type")}
       </span>
       <span style={{ width: COL.actions }} className="shrink-0" />
     </div>
@@ -73,7 +74,7 @@ export function PluginList({ plugins, onDelete }: PluginListProps) {
               {siblingFormats.map((f) => (
                 <span
                   key={f}
-                  title={`Also installed as ${f.toUpperCase()}`}
+                  title={tr("Also installed as {0}", f.toUpperCase())}
                   className="shrink-0 rounded border border-gray-700 px-1.5 py-0.5 text-[9px] uppercase tracking-wider text-gray-500"
                 >
                   +{f}
@@ -107,8 +108,8 @@ export function PluginList({ plugins, onDelete }: PluginListProps) {
             <div style={{ width: COL.actions }} className="flex shrink-0 justify-center">
               <button
                 onClick={() => onDelete(p)}
-                title="Delete plugin…"
-                aria-label={`Delete ${p.name}`}
+                title={tr("Delete plugin…")}
+                aria-label={tr("Delete {0}", p.name)}
                 className="rounded p-1.5 text-gray-500 opacity-0 transition-all hover:bg-red-500/10 hover:text-red-400 group-hover:opacity-100"
               >
                 <Trash size={14} color="currentColor" variant="Linear" />
@@ -124,12 +125,12 @@ export function PluginList({ plugins, onDelete }: PluginListProps) {
           onClose={() => setMenu(null)}
           items={[
             {
-              label: 'Reveal in Finder',
+              label: tr("Reveal in Finder"),
               onSelect: () => revealItemInDir(menu.plugin.path).catch(() => {}),
             },
             { label: '—', onSelect: () => {} },
             {
-              label: 'Delete Plugin…',
+              label: tr("Delete Plugin…"),
               danger: true,
               onSelect: () => onDelete(menu.plugin),
             },

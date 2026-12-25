@@ -1,3 +1,5 @@
+import { metadataLabel } from '../../studio/metadataLabels';
+import { tr, language } from '../../studio/i18n';
 import { useMemo, useState } from 'react';
 import {
   Dropdown,
@@ -13,13 +15,14 @@ import type { FacetCount } from '../../services/assetService';
 interface FacetDropdownProps {
   /** Dropdown label when nothing is selected, e.g. "Instrument". */
   title: string;
-  /** Plural noun for the multi-selection label, e.g. "instruments". */
-  plural: string;
   options: FacetCount[];
   selected: string[];
   onToggle: (value: string) => void;
   onClear: () => void;
+  /** Pack IDs have separate display names. Search aliases never replace editable text. */
   labels?: Record<string, string>;
+  searchLabels?: Record<string, string>;
+  editableValues?: boolean;
   /** Show a filter box once the list is longer than this. */
   searchThreshold?: number;
   /**
@@ -30,26 +33,25 @@ interface FacetDropdownProps {
   maxVisible?: number;
 }
 
-function titleCase(value: string) {
-  return value.charAt(0).toUpperCase() + value.slice(1);
-}
-
 /**
  * Multi-select facet list with counts — the shared shape behind the
  * Instrument and Genre filters.
  */
 export function FacetDropdown({
   title,
-  plural,
   options,
   selected,
   onToggle,
   onClear,
-  labels = {},
+  labels,
+  searchLabels,
+  editableValues = false,
   searchThreshold = 12,
   maxVisible = 400,
 }: FacetDropdownProps) {
   const [filter, setFilter] = useState('');
+  const display = (value: string) =>
+    labels && Object.hasOwn(labels, value) ? labels[value] : editableValues ? value : metadataLabel(value);
 
   // Keep a selected value visible even when the current filters drop it to
   // zero, otherwise it becomes impossible to untick.
@@ -62,9 +64,12 @@ export function FacetDropdown({
     const q = filter.trim().toLowerCase();
     if (!q) return live;
     return live.filter(
-      (f) => f.value.toLowerCase().includes(q) || (labels[f.value] ?? '').toLowerCase().includes(q),
+      ({ value }) =>
+        value.toLowerCase().includes(q) ||
+        display(value).toLowerCase().includes(q) ||
+        (searchLabels && Object.hasOwn(searchLabels, value) && searchLabels[value].toLowerCase().includes(q)),
     );
-  }, [live, filter, labels]);
+  }, [live, filter, labels, searchLabels, editableValues, language()]);
 
   const visible = shown.length > maxVisible ? shown.slice(0, maxVisible) : shown;
   const hiddenCount = shown.length - visible.length;
@@ -72,8 +77,8 @@ export function FacetDropdown({
   const isActive = selected.length > 0;
   const label = isActive
     ? selected.length === 1
-      ? (labels[selected[0]] ?? titleCase(selected[0]))
-      : `${selected.length} ${plural}`
+      ? display(selected[0])
+      : `${title} · ${selected.length}`
     : title;
 
   return (
@@ -88,8 +93,8 @@ export function FacetDropdown({
               autoFocus
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
-              placeholder={`Filter ${plural}…`}
-              className="w-full bg-transparent text-xs text-stack-white outline-none placeholder:text-gray-600"
+              placeholder={tr("搜索{0}", title)}
+              className="w-full bg-transparent text-xs text-stack-white outline-none placeholder:text-gray-400"
             />
           </div>
         </div>
@@ -97,8 +102,8 @@ export function FacetDropdown({
 
       <div className="max-h-72 overflow-y-auto py-1">
         {shown.length === 0 && (
-          <p className="px-4 py-3 text-sm text-gray-500">
-            {live.length === 0 ? `No ${plural} detected` : 'No matches'}
+          <p className="px-4 py-3 text-sm text-gray-400">
+            {live.length === 0 ? tr("暂无{0}", title) : tr("没有匹配项")}
           </p>
         )}
         {visible.map((f) => {
@@ -113,13 +118,13 @@ export function FacetDropdown({
               <Checkbox
                 checked={active}
                 onChange={() => onToggle(f.value)}
-                aria-label={labels[f.value] ?? f.value}
+                aria-label={display(f.value)}
               />
               <span className="flex-1 truncate text-left">
-                {labels[f.value] ?? titleCase(f.value)}
+                {display(f.value)}
               </span>
               <span
-                className={`mono text-xs tabular-nums ${active ? 'text-stack-fire/70' : 'text-gray-600'}`}
+                className={`mono text-xs tabular-nums ${active ? 'text-stack-fire/70' : 'text-gray-400'}`}
               >
                 {f.count.toLocaleString()}
               </span>
@@ -127,8 +132,8 @@ export function FacetDropdown({
           );
         })}
         {hiddenCount > 0 && (
-          <p className="px-4 py-2 text-xs text-gray-600">
-            {hiddenCount.toLocaleString()} more — keep typing to narrow
+          <p className="px-4 py-2 text-xs text-gray-400">
+            {tr("另有")} {hiddenCount.toLocaleString()} {tr("项，可输入关键词缩小范围")}
           </p>
         )}
       </div>

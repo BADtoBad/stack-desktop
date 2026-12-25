@@ -1,3 +1,4 @@
+import { tr } from '../../studio/i18n';
 import { open } from '@tauri-apps/plugin-dialog';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '../ui/Button';
@@ -13,7 +14,7 @@ export function ProjectFolderPicker() {
     const selected = await open({ 
       directory: true, 
       multiple: true,
-      title: 'Select Project Folders',
+      title: tr("Select Project Folders"),
     });
     
     if (!selected) return;
@@ -37,7 +38,7 @@ export function ProjectFolderPicker() {
       icon={<FolderAdd size={16} variant="Linear" color="currentColor" />}
       onClick={pickProjectFolder}
     >
-      Add Project Folder
+      {tr("Add Project Folder")}
     </Button>
   );
 }

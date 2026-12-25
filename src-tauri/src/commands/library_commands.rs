@@ -253,6 +253,16 @@ pub async fn run_reconciliation(
     let asset_repo = state.asset_repo.clone();
     let pack_repo = state.pack_repo.clone();
     let indexer = state.indexer.clone();
+    let db = state.db.clone();
+    let dir = state.settings_path.with_file_name("splice-covers");
+    // Resolve source types before starting workers, including for already indexed files.
+    let sync = tokio::task::spawn_blocking(move || -> Result<usize> {
+        let mut c = db.get()?;
+        super::catalog::sync_types(&mut c, &dir)
+    }).await;
+    if !matches!(sync, Ok(Ok(_))) {
+        tracing::warn!("Source type lookup unavailable, keeping local classifications");
+    }
     let report = Reconciler::run(asset_repo, pack_repo, indexer).await?;
     let _ = app.emit("stack://reconcile-complete", &report);
     Ok(report)

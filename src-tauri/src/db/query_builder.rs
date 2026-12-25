@@ -297,7 +297,8 @@ fn match_expression(filters: &AssetFilters) -> Option<String> {
         return None;
     }
     let (phrases, bare) = fts_match::split_phrases(&filters.query);
-    fts_match::build_match_expression(&phrases, &query_variants(&bare))
+    let plain = fts_match::build_match_expression(&phrases, &query_variants(&bare));
+    super::bilingual::expand(&phrases, &bare, plain)
 }
 
 /// Whether the text part of the query is a predicate on `assets` or has
@@ -313,7 +314,7 @@ enum TextMode {
     Ranked,
 }
 
-fn build_where(filters: &AssetFilters) -> (String, Vec<Value>) {
+pub(crate) fn build_where(filters: &AssetFilters) -> (String, Vec<Value>) {
     build_where_with(filters, TextMode::Subquery)
 }
 
@@ -364,6 +365,15 @@ fn build_where_with(filters: &AssetFilters, text: TextMode) -> (String, Vec<Valu
         }
     }
 
+    if let Some(ids) = &filters.source_ids {
+        sql.push_str(" AND assets.id IN (SELECT value FROM json_each(?))");
+        params.push(Value::Text(serde_json::to_string(ids).unwrap_or_else(|_| "[]".into())));
+    }
+    // Exact tag chips intersect. The older tag dropdown remains an OR filter.
+    for tag in &filters.keywords {
+        sql.push_str(" AND EXISTS (SELECT 1 FROM json_each(CASE WHEN json_valid(user_tags) THEN user_tags ELSE '[]' END) WHERE value=? COLLATE NOCASE)");
+        params.push(Value::Text(tag.clone()));
+    }
     if !filters.pack_ids.is_empty() {
         let placeholders = vec!["?"; filters.pack_ids.len()].join(",");
         sql.push_str(&format!(" AND pack_id IN ({})", placeholders));
@@ -450,15 +460,15 @@ fn build_where_with(filters: &AssetFilters, text: TextMode) -> (String, Vec<Valu
         }
     }
 
+    if filters.untagged_only {
+        sql.push_str(" AND NOT EXISTS (SELECT 1 FROM json_each(CASE WHEN json_valid(user_tags) THEN user_tags ELSE '[]' END) WHERE substr(value,1,2)!='__')");
+    }
     if filters.favorites_only {
         sql.push_str(" AND is_favorite = 1");
     }
 
     if !filters.tags.is_empty() {
-        // Labels are plain user tags, so membership is a JSON question, never
-        // an FTS one: `assets_fts` is only written by the indexer's batched
-        // upsert, so a tag applied a moment ago is not in it yet and a MATCH
-        // would answer with stale membership.
+        // A label is an exact match, unlike token-based full-text search.
         //
         // Two things here look redundant and are not. `user_tags IS NOT NULL
         // AND user_tags != '[]'` is what `idx_assets_tagged` is keyed on, so
@@ -479,14 +489,27 @@ fn build_where_with(filters: &AssetFilters, text: TextMode) -> (String, Vec<Valu
         }
     }
 
+    if let Some(id) = &filters.collection_id {
+        if filters.direct_only {
+            sql.push_str(" AND assets.id IN (SELECT asset_id FROM stack_assets WHERE stack_id=?)");
+        } else {
+            sql.push_str(" AND assets.id IN (WITH RECURSIVE scope(sid) AS (SELECT ? UNION SELECT s.id FROM stacks s JOIN scope ON s.parent_id=scope.sid) SELECT sa.asset_id FROM stack_assets sa JOIN scope ON sa.stack_id=scope.sid)");
+        }
+        params.push(Value::Text(id.clone()));
+    }
     if let Some(prefix) = filters.path_prefix.as_ref().filter(|p| !p.is_empty()) {
         // A range scan, not LIKE: SQLite's LIKE is case-insensitive by
         // default, which disables the prefix optimisation and turns this into
         // a full table scan. `idx_assets_path` is BINARY, so comparing
         // against an upper bound uses the index instead.
         sql.push_str(" AND path >= ? AND path < ?");
-        params.push(Value::Text(prefix.to_string()));
-        params.push(Value::Text(path_upper_bound(prefix)));
+        let folder = format!("{}/", prefix.trim_end_matches('/'));
+        params.push(Value::Text(folder.clone()));
+        params.push(Value::Text(path_upper_bound(&folder)));
+        if filters.direct_only {
+            sql.push_str(" AND instr(substr(path,length(?)+1),'/')=0");
+            params.push(Value::Text(folder));
+        }
     }
 
     // Several roots at once (the Splice library is one folder per account).
@@ -595,7 +618,9 @@ mod search_expression_tests {
         // Regression: fuzzy expansion against a hardcoded term list turned this
         // into `(chord*) OR (cold*) OR (crowd*)` and returned 10x the rows,
         // nearly all of them chords.
-        assert_eq!(match_expr_for("crowd"), "(crowd*)");
+        let expr = match_expr_for("crowd");
+        assert!(expr.contains("(crowd*)") && expr.contains("人群"));
+        assert!(!expr.contains("chord") && !expr.contains("cold"));
     }
 
     #[test]

@@ -1,10 +1,10 @@
+import { tr } from '../../studio/i18n';
 import { useEffect, useRef, useState } from 'react';
 import { ScrollArea } from '../ui/ScrollArea';
 import { LibraryTree } from '../library/LibraryTree';
 import { SidebarNav } from './SidebarNav';
 import { useUiStore } from '../../stores/uiStore';
 import { useFilterStore } from '../../stores/filterStore';
-import { LogoWordmark } from '../ui/Logo';
 import { CloseCircle } from '../ui/icons';
 
 /**
@@ -62,17 +62,16 @@ export function MobileSidebar() {
       <aside
         role="dialog"
         aria-modal="true"
-        aria-label="Library navigation"
+        aria-label={tr("Library navigation")}
         className={`fixed inset-y-0 left-0 z-50 flex w-[82vw] max-w-[320px] flex-col border-r border-gray-700 bg-gray-900 shadow-2xl transition-transform duration-200 ease-out ${
           open ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="flex items-center justify-between px-4 pb-1 pt-3">
-          <LogoWordmark height={20} className="w-auto select-none" />
+        <div className="flex items-center justify-end px-4 pb-1 pt-1">
           <button
             onClick={() => setOpen(false)}
             className="-mr-2 flex h-10 w-10 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-800 hover:text-stack-white"
-            aria-label="Close navigation"
+            aria-label={tr("Close navigation")}
           >
             <CloseCircle size={20} color="currentColor" variant="Linear" />
           </button>

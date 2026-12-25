@@ -1,3 +1,4 @@
+import { tr } from '../../studio/i18n';
 import { ArrowUp2, Refresh, TickCircle } from '../ui/icons';
 import type { UpdateStage } from '../../hooks/useAppUpdate';
 
@@ -25,11 +26,11 @@ export function UpdateActions({
       {stage === 'available' && (
         <>
           <button onClick={onDismiss} className={GHOST}>
-            Not now
+            {tr("Not now")}
           </button>
           <button onClick={onInstall} className={PRIMARY}>
             <ArrowUp2 size={14} color="currentColor" variant="Bold" />
-            Download and install
+            {tr("Download and install")}
           </button>
         </>
       )}
@@ -45,18 +46,18 @@ export function UpdateActions({
             variant="Linear"
             className="animate-spin"
           />
-          Downloading…
+          {tr("Downloading…")}
         </button>
       )}
 
       {stage === 'ready' && (
         <>
           <button onClick={onClose} className={GHOST}>
-            Later
+            {tr("Later")}
           </button>
           <button onClick={onRestart} className={PRIMARY}>
             <TickCircle size={14} color="currentColor" variant="Bold" />
-            Restart now
+            {tr("Restart now")}
           </button>
         </>
       )}
@@ -64,11 +65,11 @@ export function UpdateActions({
       {stage === 'error' && (
         <>
           <button onClick={onDismiss} className={GHOST}>
-            Dismiss
+            {tr("Dismiss")}
           </button>
           <button onClick={onInstall} className={PRIMARY}>
             <Refresh size={14} color="currentColor" variant="Linear" />
-            Try again
+            {tr("Try again")}
           </button>
         </>
       )}

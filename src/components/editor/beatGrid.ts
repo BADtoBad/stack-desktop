@@ -35,7 +35,7 @@ export function drawBeatGrid(p: RenderParams) {
     ctx.stroke();
     if (isBar && pxPerBeat * beatsPerBar >= 28) {
       ctx.fillStyle = `rgba(${fg}, 0.55)`;
-      ctx.font = '9px "DM Mono", ui-monospace, monospace';
+      ctx.font = '11px -apple-system, system-ui, sans-serif';
       ctx.fillText(String(Math.floor(k / beatsPerBar) + 1), x + 3, 10);
     }
   }

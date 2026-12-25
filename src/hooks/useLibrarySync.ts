@@ -1,4 +1,6 @@
+import { tr } from '../studio/i18n';
 import { useEffect, useRef } from 'react';
+import { previewPeaks } from '../utils/previewPeaks';
 import { listen } from '@tauri-apps/api/event';
 import { useQueryClient } from '@tanstack/react-query';
 import { useLibraryStore } from '../stores/libraryStore';
@@ -37,6 +39,7 @@ export function useLibrarySync() {
           if (now - lastStructureInvalidateAtRef.current > 10_000) {
             lastStructureInvalidateAtRef.current = now;
             queryClient.invalidateQueries({ queryKey: packQueryKeys.all });
+            queryClient.invalidateQueries({ queryKey: ['studio', 'collections'] });
             queryClient.invalidateQueries({ queryKey: libraryTreeKey });
           }
         }
@@ -46,6 +49,7 @@ export function useLibrarySync() {
           if (debounceRef.current) clearTimeout(debounceRef.current);
           queryClient.invalidateQueries({ queryKey: assetQueryKeys.all });
           queryClient.invalidateQueries({ queryKey: packQueryKeys.all });
+          queryClient.invalidateQueries({ queryKey: ['studio', 'collections'] });
           queryClient.invalidateQueries({ queryKey: libraryTreeKey });
         }
       })
@@ -71,6 +75,7 @@ export function useLibrarySync() {
         if (debounceRef.current) clearTimeout(debounceRef.current);
         queryClient.invalidateQueries({ queryKey: assetQueryKeys.all });
         queryClient.invalidateQueries({ queryKey: packQueryKeys.all });
+        queryClient.invalidateQueries({ queryKey: ['studio', 'collections'] });
         queryClient.invalidateQueries({ queryKey: libraryTreeKey });
       })
     );
@@ -78,7 +83,7 @@ export function useLibrarySync() {
     unsubs.push(
       listen<{ id: string; data: number[] }>('stack://waveform-ready', (e) => {
         // Directly update the waveform cache so the canvas redraws immediately
-        queryClient.setQueryData(assetQueryKeys.waveform(e.payload.id), e.payload.data);
+        queryClient.setQueryData(assetQueryKeys.waveform(e.payload.id), previewPeaks(e.payload.data));
       })
     );
 
@@ -97,6 +102,7 @@ export function useLibrarySync() {
           )
         );
         queryClient.invalidateQueries({ queryKey: assetQueryKeys.all });
+        queryClient.invalidateQueries({ queryKey: ['studio', 'collections'] });
         queryClient.invalidateQueries({ queryKey: libraryTreeKey });
       })
     );
@@ -132,6 +138,7 @@ export function useLibrarySync() {
         // Deletions can happen outside the app; refresh quickly so UI stays live.
         queryClient.invalidateQueries({ queryKey: assetQueryKeys.all });
         queryClient.invalidateQueries({ queryKey: packQueryKeys.all });
+        queryClient.invalidateQueries({ queryKey: ['studio', 'collections'] });
         queryClient.invalidateQueries({ queryKey: libraryTreeKey });
 
         deleteBatchRef.current += Math.max(1, Number(e.payload?.count ?? 1));
@@ -140,7 +147,7 @@ export function useLibrarySync() {
           const count = deleteBatchRef.current;
           deleteBatchRef.current = 0;
           setExternalDeleteNotice(
-            count === 1 ? '1 file removed externally' : `${count.toLocaleString()} files removed externally`
+            count === 1 ? tr("1 file removed externally") : tr("{0} files removed externally", count.toLocaleString())
           );
           if (deleteNoticeClearTimerRef.current) clearTimeout(deleteNoticeClearTimerRef.current);
           deleteNoticeClearTimerRef.current = setTimeout(() => {

@@ -1,9 +1,13 @@
 [package]
 name = "stack"
-version = "1.0.38"
+default-run = "stack"
+version = "1.0.46"
 description = "Local sample library manager"
 authors = ["Stack"]
 edition = "2021"
+
+[features]
+demo-library = []
 
 [lib]
 name = "stack_lib"
@@ -13,7 +17,7 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-tauri = { version = "2", features = ["protocol-asset", "macos-private-api"] }
+tauri = { version = "2", features = ["protocol-asset", "macos-private-api", "custom-protocol"] }
 tauri-plugin-dialog = "2"
 tauri-plugin-fs = "2"
 tauri-plugin-opener = "2"
@@ -44,6 +48,8 @@ plist = "1"
 qrcode = { version = "0.14", default-features = false, features = ["svg"] }
 
 midly = "0.5"
+id3 = { version = "1.16", default-features = false, features = ["decode_picture"] }
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
 hound = "3.5"
 symphonia = { version = "0.5", features = ["mp3", "wav", "flac", "ogg", "aiff"] }
 
@@ -76,3 +82,5 @@ tokio-stream = { version = "0.1", features = ["sync"] }
 
 [target.'cfg(windows)'.dependencies]
 winreg = "0.52"
+
+[workspace]

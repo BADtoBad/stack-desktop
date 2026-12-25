@@ -1,3 +1,4 @@
+import { tr } from '../../studio/i18n';
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { revealItemInDir } from '@tauri-apps/plugin-opener';
@@ -29,7 +30,7 @@ export function ProjectHero({ pathPrefix }: Props) {
   );
   const meta = pack?.projectMeta ?? null;
   const folderName =
-    meta?.title ?? pack?.name ?? pathPrefix.split(/[/\\]/).filter(Boolean).slice(-1)[0] ?? 'Project';
+    meta?.title ?? pack?.name ?? pathPrefix.split(/[/\\]/).filter(Boolean).slice(-1)[0] ?? tr("Project");
   const [coverOpen, setCoverOpen] = useState(false);
 
   const { data: rootProjects } = useQuery({
@@ -93,8 +94,8 @@ export function ProjectHero({ pathPrefix }: Props) {
           type="button"
           onClick={() => setCoverOpen(true)}
           className="group relative overflow-hidden rounded-lg border border-transparent transition-colors hover:border-stack-fire focus:outline-none focus:ring-2 focus:ring-stack-fire [transform:translateZ(0)]"
-          title="Edit cover"
-          aria-label="Edit project cover"
+          title={tr("Edit cover")}
+          aria-label={tr("Edit project cover")}
           style={{ width: 152, height: 152 }}
         >
           <PackCover packRoot={pathPrefix} packName={folderName} size="full" />
@@ -106,7 +107,7 @@ export function ProjectHero({ pathPrefix }: Props) {
 
       {/* Centre column: title + chips + description + project meta */}
       <div className="flex min-w-0 flex-1 flex-col gap-2.5">
-        <div className="text-[11px] uppercase tracking-widest text-gray-500">Project</div>
+        <div className="text-[11px] uppercase tracking-widest text-gray-500">{tr("Project")}</div>
         <div className="truncate text-2xl font-bold text-stack-white" title={folderName}>
           {folderName}
         </div>
@@ -124,7 +125,7 @@ export function ProjectHero({ pathPrefix }: Props) {
           icon={<Folder size={14} color="currentColor" />}
           onClick={handleReveal}
         >
-          Reveal
+          {tr("Reveal")}
         </Button>
       </div>
 
@@ -152,7 +153,7 @@ function ChipRow({
     chips.push({ label: `${meta.keyNote}${scaleSuffix(meta.keyScale)}` });
   }
   if (meta?.altKeyNote) {
-    chips.push({ label: `${meta.altKeyNote}${scaleSuffix(meta.altKeyScale)} alt`, tone: 'muted' });
+    chips.push({ label: tr("{0}{1} alt", meta.altKeyNote, scaleSuffix(meta.altKeyScale)), tone: 'muted' });
   }
   if (meta?.bpm) chips.push({ label: `${meta.bpm} BPM` });
   if (meta?.deadline) {
@@ -210,12 +211,12 @@ function ProjectFileMeta({ primary }: { primary: Asset | null }) {
   const fileSize = meta.fileSizeBytes ?? null;
 
   const summary: { label: string; value: string }[] = [];
-  if (tempo) summary.push({ label: 'Tempo', value: `${Math.round(tempo)} BPM` });
-  if (ts) summary.push({ label: 'Time', value: ts });
-  if (trackCount) summary.push({ label: 'Channels', value: String(trackCount) });
-  if (author) summary.push({ label: 'Author', value: author });
-  if (genre) summary.push({ label: 'Genre', value: genre });
-  if (fileSize) summary.push({ label: 'FLP size', value: formatFileSize(fileSize) });
+  if (tempo) summary.push({ label: tr("Tempo"), value: `${Math.round(tempo)} BPM` });
+  if (ts) summary.push({ label: tr("Time"), value: ts });
+  if (trackCount) summary.push({ label: tr("Channels"), value: String(trackCount) });
+  if (author) summary.push({ label: tr("Author"), value: author });
+  if (genre) summary.push({ label: tr("Genre"), value: genre });
+  if (fileSize) summary.push({ label: tr("FLP size"), value: formatFileSize(fileSize) });
 
   if (
     summary.length === 0 &&
@@ -247,7 +248,7 @@ function ProjectFileMeta({ primary }: { primary: Asset | null }) {
                 : 'border-gray-700 bg-gray-900 text-gray-300 hover:border-stack-fire/50 hover:text-stack-white'
             }`}
           >
-            {pluginsOpen ? 'Hide' : 'Show'} {plugins.length} plugin{plugins.length === 1 ? '' : 's'}
+            {pluginsOpen ? tr("Hide") : tr("Show")} {plugins.length} {tr(plugins.length === 1 ? 'plugin' : 'plugins')}
           </button>
         )}
         {samples.length > 0 && (
@@ -259,7 +260,7 @@ function ProjectFileMeta({ primary }: { primary: Asset | null }) {
                 : 'border-gray-700 bg-gray-900 text-gray-300 hover:border-stack-fire/50 hover:text-stack-white'
             }`}
           >
-            {samplesOpen ? 'Hide' : 'Show'} {samples.length} sample{samples.length === 1 ? '' : 's'}
+            {samplesOpen ? tr("Hide") : tr("Show")} {samples.length} {tr(samples.length === 1 ? 'sample' : 'samples')}
           </button>
         )}
       </div>
@@ -294,7 +295,7 @@ function DetailList({
         ))}
         {more > 0 && (
           <li className="pt-1 text-[10px] uppercase tracking-widest text-gray-500">
-            +{more} more
+            +{more} {tr("more")}
           </li>
         )}
       </ul>

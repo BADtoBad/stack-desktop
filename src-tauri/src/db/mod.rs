@@ -1,3 +1,4 @@
+mod bilingual;
 pub mod asset_repo;
 pub mod connection;
 pub mod fts_match;

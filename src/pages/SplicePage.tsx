@@ -1,3 +1,4 @@
+import { tr } from '../studio/i18n';
 import { useEffect, useMemo } from 'react';
 import { Button } from '../components/ui/Button';
 import { Import, SpliceLogo } from '../components/ui/icons';
@@ -82,7 +83,7 @@ export function SplicePage() {
             icon={<Import size={14} variant="Linear" color="currentColor" />}
             onClick={() => detected && importLibrary.mutate(detected)}
           >
-            {importLibrary.isPending ? 'Importing…' : `Import ${unimported.length} more`}
+            {importLibrary.isPending ? tr("Importing…") : tr("Import {0} more", unimported.length)}
           </Button>
         )}
       </div>
@@ -110,8 +111,7 @@ function PackDropdown() {
 
   return (
     <FacetDropdown
-      title="Pack"
-      plural="packs"
+      title={tr("音效包")}
       options={options}
       selected={packIds}
       onToggle={togglePack}
@@ -140,7 +140,7 @@ function SpliceEmpty({
   if (detecting) {
     return (
       <div className="flex h-full items-center justify-center text-sm text-gray-500">
-        Looking for a Splice library…
+        {tr("Looking for a Splice library…")}
       </div>
     );
   }
@@ -149,9 +149,9 @@ function SpliceEmpty({
     return (
       <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center">
         <SpliceLogo size={32} className="text-gray-600" />
-        <h2 className="text-xl font-semibold text-stack-white">No Splice library found</h2>
+        <h2 className="text-xl font-semibold text-stack-white">{tr("No Splice library found")}</h2>
         <p className="max-w-md text-sm text-gray-400">
-          Add the folder from Settings if you keep it somewhere unusual.
+          {tr("Add the folder from Settings if you keep it somewhere unusual.")}
         </p>
       </div>
     );
@@ -162,8 +162,8 @@ function SpliceEmpty({
     <div className="flex h-full flex-col items-center justify-center gap-4 px-6 text-center">
       <SpliceLogo size={32} className="text-stack-fire" />
       <h2 className="text-xl font-semibold text-stack-white">
-        Splice library found — {detected.totalPacks.toLocaleString()} packs across {folders}{' '}
-        {folders === 1 ? 'folder' : 'folders'}
+        {tr("Splice library found —")} {detected.totalPacks.toLocaleString()} {tr("packs across")} {folders}{' '}
+        {folders === 1 ? tr('folder') : tr('folders')}
       </h2>
       <p className="mono max-w-lg break-all text-xs text-gray-500">{detected.root}</p>
       <Button
@@ -172,7 +172,7 @@ function SpliceEmpty({
         icon={<Import size={16} variant="Linear" color="currentColor" />}
         onClick={onImport}
       >
-        {importing ? 'Importing…' : 'Import'}
+        {importing ? tr("Importing…") : tr("Import")}
       </Button>
       {error ? (
         <p className="text-xs text-stack-fire">{String((error as Error)?.message ?? error)}</p>

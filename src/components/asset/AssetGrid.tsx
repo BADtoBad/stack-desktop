@@ -1,9 +1,11 @@
+import { tr } from '../../studio/i18n';
 import { useRef, useEffect, useLayoutEffect, useCallback, useMemo, useState, type RefObject } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { notifyScrollActivity } from '../../hooks/useScrollActivity';
 import { useShallow } from 'zustand/react/shallow';
 import { useQuery } from '@tanstack/react-query';
 import type { Asset, Settings } from '../../types';
+import { rowHeight as assetRowHeight } from './rowMetrics';
 import { AssetRow } from './AssetRow';
 import { AssetColumnHeader, type AssetViewType } from './AssetColumnHeader';
 import { ResultsHeader } from '../browser/ResultsHeader';
@@ -37,8 +39,6 @@ const SCROLL_ANIM_MS = 200;
 // The list moving between the two clicks of a double-click sends the second
 // one to a different row, which opens the wrong sample's details.
 const POINTER_SCROLL_DELAY_MS = 320;
-const ROW_HEIGHT = 64;
-const COMPACT_ROW_HEIGHT = 40;
 const FOOTER_HEIGHT = 52;
 
 export function AssetGrid({
@@ -184,7 +184,7 @@ export function AssetGrid({
   const virtualizer = useVirtualizer({
     count: assets.length,
     getScrollElement: () => scrollContainerRef?.current ?? internalScrollRef.current,
-    estimateSize: () => (compactList ? COMPACT_ROW_HEIGHT : ROW_HEIGHT),
+    estimateSize: () => assetRowHeight(compactList),
     // A trackpad flick moves the list faster than React can mount rows, and
     // whatever is not mounted yet is blank. Ten rows of buffer ran out during
     // an ordinary fling; this is roughly a screen's worth on either side,
@@ -358,7 +358,7 @@ export function AssetGrid({
     const viewHeight = scrollEl.clientHeight;
     if (viewHeight <= 0) return;
 
-    const rowHeight = compactList ? COMPACT_ROW_HEIGHT : ROW_HEIGHT;
+    const rowHeight = assetRowHeight(compactList);
     const rowTop = scrollMargin + selectedIndex * rowHeight;
     const rowBottom = rowTop + rowHeight;
     // Where the view is *going*, if it is already on its way somewhere.
@@ -445,7 +445,10 @@ export function AssetGrid({
     }
     setSelectedIndexSync(0);
     measureScrollMargin();
-    virtualizer.scrollToIndex(0, { align: 'start' });
+    // The first rows otherwise land underneath the sticky filters.
+    const el = scrollContainerRef?.current ?? internalScrollRef.current;
+    if (el) el.scrollTop = 0;
+    else virtualizer.scrollToIndex(0, { align: 'start' });
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page]);
 
@@ -630,7 +633,7 @@ export function AssetGrid({
         onPointerDownCapture={() => {
           lastPointerSelectRef.current = performance.now();
         }}
-        aria-label="Asset list — use arrow keys to navigate"
+        aria-label={tr("Asset list — use arrow keys to navigate")}
       >
         <div
           style={{
@@ -648,10 +651,11 @@ export function AssetGrid({
                 data-index={virtualRow.index}
                 style={{
                   position: 'absolute',
-                  top: 0,
+                  // Keep glyphs in the scroll layer's coordinate system when
+                  // WebKit composites hover controls on adjoining rows.
+                  top: Math.round(virtualRow.start - scrollMargin),
                   left: 0,
                   width: '100%',
-                  transform: `translateY(${virtualRow.start - scrollMargin}px)`,
                   // Each row is independent: a change inside one cannot affect
                   // the geometry of any other, so the browser does not need to
                   // consider the rest of the list when one re-renders. With
@@ -717,7 +721,7 @@ export function AssetGrid({
                   }}
                   disabled={page <= 1}
                   className="flex h-10 w-10 shrink-0 items-center justify-center rounded text-gray-400 hover:bg-gray-800 hover:text-stack-white disabled:cursor-not-allowed disabled:opacity-35 md:h-7 md:w-7"
-                  aria-label="Previous page"
+                  aria-label={tr("Previous page")}
                 >
                   <ArrowLeft2 size={13} color="currentColor" variant="Linear" />
                 </button>
@@ -733,7 +737,7 @@ export function AssetGrid({
                           ? 'bg-stack-fire text-stack-black'
                           : 'text-gray-300 hover:bg-gray-800 hover:text-stack-white'
                       }`}
-                      aria-label={`Go to page ${p}`}
+                      aria-label={tr("Go to page {0}", p)}
                     >
                       {p}
                     </button>
@@ -760,7 +764,7 @@ export function AssetGrid({
                   }}
                   disabled={page >= totalPages}
                   className="flex h-10 w-10 shrink-0 items-center justify-center rounded text-gray-400 hover:bg-gray-800 hover:text-stack-white disabled:cursor-not-allowed disabled:opacity-35 md:h-7 md:w-7"
-                  aria-label="Next page"
+                  aria-label={tr("Next page")}
                 >
                   <ArrowRight2 size={13} color="currentColor" variant="Linear" />
                 </button>

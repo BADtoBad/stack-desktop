@@ -1,3 +1,4 @@
+import { tr } from '../../studio/i18n';
 import { applyTheme } from '../../hooks/useTheme';
 import {
   THEME_PRESETS,
@@ -50,7 +51,7 @@ export function ThemeSettings({ settings, onChange }: Props) {
     <div className="space-y-6 px-3 py-2">
       {/* Base mode */}
       <div>
-        <p className="mb-2 text-xs uppercase tracking-wider text-gray-500">Base</p>
+        <p className="mb-2 text-xs uppercase tracking-wider text-gray-500">{tr("Base")}</p>
         <div className="inline-flex rounded-lg border border-gray-700 bg-gray-800 p-0.5">
           {(['dark', 'light'] as ThemeBase[]).map((b) => (
             <button
@@ -60,7 +61,7 @@ export function ThemeSettings({ settings, onChange }: Props) {
                 base === b ? 'bg-stack-fire text-white' : 'text-gray-400 hover:text-stack-white'
               }`}
             >
-              {b}
+              {tr(b === 'dark' ? 'Dark mode' : 'Light mode')}
             </button>
           ))}
         </div>
@@ -68,7 +69,7 @@ export function ThemeSettings({ settings, onChange }: Props) {
 
       {/* Preset cards */}
       <div>
-        <p className="mb-2 text-xs uppercase tracking-wider text-gray-500">Presets</p>
+        <p className="mb-2 text-xs uppercase tracking-wider text-gray-500">{tr("Presets")}</p>
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
           {THEME_PRESETS.map((p) => {
             const sw = BASE_SWATCH[p.base];
@@ -109,7 +110,7 @@ export function ThemeSettings({ settings, onChange }: Props) {
 
       {/* Accent picker */}
       <div>
-        <p className="mb-2 text-xs uppercase tracking-wider text-gray-500">Accent color</p>
+        <p className="mb-2 text-xs uppercase tracking-wider text-gray-500">{tr("Accent color")}</p>
         <div className="flex flex-wrap items-center gap-2">
           {ACCENT_SWATCHES.map((hex) => {
             const active = sameHex(hex, accent);
@@ -129,7 +130,7 @@ export function ThemeSettings({ settings, onChange }: Props) {
           {/* Custom hex via native color input */}
           <label
             className="relative flex h-7 cursor-pointer items-center gap-1.5 rounded-full border border-gray-700 px-2.5 text-xs text-gray-400 hover:border-gray-600"
-            title="Pick a custom color"
+            title={tr("Pick a custom color")}
           >
             <span
               className="h-3.5 w-3.5 rounded-full border border-black/20"

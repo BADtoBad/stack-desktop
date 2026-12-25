@@ -73,6 +73,10 @@ pub struct AssetFilters {
     #[serde(default)]
     pub pack_ids: Vec<String>,
     #[serde(default)]
+    pub source_ids: Option<Vec<String>>,
+    #[serde(default)]
+    pub keywords: Vec<String>,
+    #[serde(default)]
     pub instruments: Vec<String>,
     #[serde(default)]
     pub subtypes: Vec<String>,
@@ -90,6 +94,11 @@ pub struct AssetFilters {
     pub favorites_only: bool,
     #[serde(default)]
     pub tags: Vec<String>,
+    pub collection_id: Option<String>,
+    #[serde(default)]
+    pub direct_only: bool,
+    #[serde(default)]
+    pub untagged_only: bool,
     pub path_prefix: Option<String>,
     /// Several roots OR'd together — the Splice library lives in one folder per
     /// account, so scoping a view to it needs more than a single prefix.

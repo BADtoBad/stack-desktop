@@ -1,3 +1,4 @@
+import { tr } from '../../studio/i18n';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CloseCircle, Tag, Add, Trash } from '../ui/icons';
@@ -102,10 +103,10 @@ export function BulkTagModal({
 
   const title =
     mode === 'add-tag'
-      ? 'Add Tag'
+      ? tr("Add Tag")
       : mode === 'remove-tag'
-        ? 'Remove Tag'
-        : 'Set Type';
+        ? tr("Remove Tag")
+        : tr("Set Type");
 
   const count = selectedAssets.length;
 
@@ -136,14 +137,14 @@ export function BulkTagModal({
             <div>
               <h2 className="text-sm font-semibold text-stack-white">{title}</h2>
               <p className="text-[11px] text-gray-500">
-                {count} sample{count !== 1 ? 's' : ''} selected
+                {count} sample{count !== 1 ? 's' : ''} {tr("selected")}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
             className="rounded p-1 text-gray-400 hover:bg-gray-800 hover:text-stack-white"
-            aria-label="Close"
+            aria-label={tr("Close")}
           >
             <CloseCircle size={18} color="currentColor" variant="Linear" />
           </button>
@@ -156,14 +157,14 @@ export function BulkTagModal({
               {/* Instrument */}
               <div className="flex flex-col gap-2">
                 <label className="text-[10px] uppercase tracking-widest text-gray-500">
-                  Instrument
+                  {tr("Instrument")}
                 </label>
                 <input
                   ref={inputRef}
                   type="text"
                   value={instrument}
                   onChange={(e) => setInstrument(e.target.value)}
-                  placeholder="e.g. Drums, Bass, Synth…"
+                  placeholder={tr("e.g. Drums, Bass, Synth…")}
                   className="w-full rounded-md border border-gray-700 bg-gray-900 px-3 py-2 text-sm text-stack-white placeholder:text-gray-600 focus:border-stack-fire focus:outline-none"
                 />
                 <div className="flex flex-wrap gap-1.5">
@@ -187,13 +188,13 @@ export function BulkTagModal({
               {/* Subtype */}
               <div className="flex flex-col gap-2">
                 <label className="text-[10px] uppercase tracking-widest text-gray-500">
-                  Subtype
+                  {tr("Subtype")}
                 </label>
                 <input
                   type="text"
                   value={subtype}
                   onChange={(e) => setSubtype(e.target.value)}
-                  placeholder="e.g. Loop, One-shot, Riser…"
+                  placeholder={tr("e.g. Loop, One-shot, Riser…")}
                   className="w-full rounded-md border border-gray-700 bg-gray-900 px-3 py-2 text-sm text-stack-white placeholder:text-gray-600 focus:border-stack-fire focus:outline-none"
                 />
                 <div className="flex flex-wrap gap-1.5">
@@ -217,19 +218,19 @@ export function BulkTagModal({
               {/* Preview of what will be set */}
               {(instrument || subtype) && (
                 <div className="rounded-md border border-gray-700/60 bg-gray-900/60 px-3 py-2 text-xs text-gray-400">
-                  Will set{' '}
+                  {tr("Will set")}{' '}
                   {instrument && (
                     <span className="text-stack-white">
-                      instrument → <strong>{instrument}</strong>
+                      {tr("instrument →")} <strong>{instrument}</strong>
                     </span>
                   )}
-                  {instrument && subtype && ' and '}
+                  {instrument && subtype && tr(" and ")}
                   {subtype && (
                     <span className="text-stack-white">
-                      subtype → <strong>{subtype}</strong>
+                      {tr("subtype →")} <strong>{subtype}</strong>
                     </span>
                   )}{' '}
-                  on {count} sample{count !== 1 ? 's' : ''}.
+                  {tr("on")} {count} {tr(count === 1 ? 'sample' : 'samples')}.
                 </div>
               )}
             </>
@@ -238,7 +239,7 @@ export function BulkTagModal({
               {/* Tag input */}
               <div className="flex flex-col gap-2">
                 <label className="text-[10px] uppercase tracking-widest text-gray-500">
-                  Tag name
+                  {tr("Tag name")}
                 </label>
                 <input
                   ref={inputRef}
@@ -247,8 +248,8 @@ export function BulkTagModal({
                   onChange={(e) => setTagInput(e.target.value)}
                   placeholder={
                     mode === 'add-tag'
-                      ? 'e.g. dark, punchy, 808…'
-                      : 'Tag to remove…'
+                      ? tr("e.g. dark, punchy, 808…")
+                      : tr("Tag to remove…")
                   }
                   className="w-full rounded-md border border-gray-700 bg-gray-900 px-3 py-2 text-sm text-stack-white placeholder:text-gray-600 focus:border-stack-fire focus:outline-none"
                 />
@@ -259,8 +260,8 @@ export function BulkTagModal({
                 <div className="flex flex-col gap-2">
                   <label className="text-[10px] uppercase tracking-widest text-gray-500">
                     {mode === 'remove-tag'
-                      ? 'Tags on selected samples'
-                      : 'Existing tags (click to reuse)'}
+                      ? tr("Tags on selected samples")
+                      : tr("Existing tags (click to reuse)")}
                   </label>
                   <div className="flex flex-wrap gap-1.5">
                     {existingTags.map((t) => (
@@ -290,7 +291,7 @@ export function BulkTagModal({
               onClick={onClose}
               className="rounded-md border border-gray-700 px-4 py-2 text-xs text-gray-300 hover:border-gray-500 hover:text-stack-white"
             >
-              Cancel
+              {tr("Cancel")}
             </button>
             <button
               type="submit"
@@ -300,10 +301,10 @@ export function BulkTagModal({
               className="rounded-md bg-stack-fire px-4 py-2 text-xs font-semibold text-stack-black hover:bg-stack-fire/90 disabled:cursor-not-allowed disabled:opacity-40"
             >
               {mode === 'add-tag'
-                ? 'Add Tag'
+                ? tr("Add Tag")
                 : mode === 'remove-tag'
-                  ? 'Remove Tag'
-                  : 'Apply Type'}
+                  ? tr("Remove Tag")
+                  : tr("Apply Type")}
             </button>
           </div>
         </form>

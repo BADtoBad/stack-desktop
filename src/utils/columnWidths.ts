@@ -1,3 +1,4 @@
+import { tr } from '../studio/i18n';
 /**
  * Column widths for the asset list.
  *
@@ -33,8 +34,7 @@ export interface ColumnDef {
   cssVar: string;
   /**
    * The width that renders with nothing stored. `null` for Filename: it is a
-   * flex column at rest, so its default is the 0.85/1.15 ratio the list has
-   * always had and not a pixel number anyone picked.
+   * flexible column whose default depends on the available space.
    */
   def: number | null;
   min: number;
@@ -48,7 +48,7 @@ function def(
   min: number,
   max: number,
 ): ColumnDef {
-  return { id, label, cssVar: `--stack-col-${id}-w`, def: defaultWidth, min, max };
+  return { id, get label() { return tr(label); }, cssVar: `--stack-col-${id}-w`, def: defaultWidth, min, max };
 }
 
 /**
@@ -56,19 +56,16 @@ function def(
  * sees nothing move on upgrade.
  */
 export const COLUMN_DEFS: Record<ColumnId, ColumnDef> = {
-  name: def('name', 'Filename', null, 200, 900),
-  time: def('time', 'Time', 40, 36, 140),
+  name: def('name', 'Filename', null, 160, 900),
+  time: def('time', 'Time', 50, 44, 140),
   key: def('key', 'Key', 50, 40, 160),
   bpm: def('bpm', 'BPM', 45, 40, 140),
-  folder: def('folder', 'Folder', 160, 80, 480),
+  folder: def('folder', 'Folder', 206, 80, 480),
   date: def('date', 'Date', 90, 70, 220),
 };
 
-/** The Filename column's grow factor at rest, matching the old `flex-[0.85]`. */
-const NAME_GROW = 0.85;
-
-/** The waveform must still read as a picture after Filename has taken its room. */
-export const WAVE_MIN_W = 120;
+/** The Filename column's grow factor at rest, balanced against the preview column. */
+const NAME_GROW = 1.08;
 
 type Widths = Partial<Record<ColumnId, number>>;
 
@@ -169,13 +166,13 @@ export function initColumnWidths(): void {
 
 /**
  * The inline style for the Filename cell, in the header and in every row.
- * `flex-[0.85]` was shorthand for grow 0.85 / shrink 1 / basis 0%, so the
- * unset fallbacks have to spell that out or the default layout shifts.
+ * Preview rows supply a bounded responsive basis. A manual width wins in
+ * either layout, and clearing it restores the default without a React render.
  */
 export const nameCellStyle = {
-  flexGrow: `var(--stack-col-name-grow, ${NAME_GROW})`,
+  flexGrow: `var(--stack-col-name-grow, var(--name-grow, ${NAME_GROW}))`,
   flexShrink: 1,
-  flexBasis: 'var(--stack-col-name-w, 0%)',
+  flexBasis: 'var(--stack-col-name-w, var(--name-basis, 0%))',
 } as const;
 
 /** The inline width for one of the fixed columns, honouring a stored value. */

@@ -47,6 +47,9 @@ export const useStackDropZoneStore = create<StackDropZoneState>((set, get) => ({
   },
   hitTest: (viewportX, viewportY) => {
     for (const zone of get().zones.values()) {
+      // Scrolling the folder and collection trees independently can put an off-screen
+      // row's rectangle behind another target. Only accept the visible drop surface.
+      if (!zone.el.contains(document.elementFromPoint(viewportX,viewportY))) continue;
       const rect = zone.el.getBoundingClientRect();
       if (rect.width === 0 && rect.height === 0) continue;
       if (

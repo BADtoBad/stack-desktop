@@ -1,3 +1,4 @@
+import { tr } from '../../studio/i18n';
 import { useFilterStore } from '../../stores/filterStore';
 import { CloseCircle } from '../ui/icons';
 
@@ -17,12 +18,12 @@ export function SearchHero({ query }: { query: string }) {
   return (
     <div className="flex items-start gap-3 border-b border-gray-700 px-4 pb-4 pt-5 sm:px-6">
       <h2 className="min-w-0 flex-1 truncate text-2xl font-bold text-stack-white" title={query}>
-        Search results for “{query}”
+        {tr("Search results for “")}{query}”
       </h2>
       <button
         onClick={clear}
-        title="Clear search"
-        aria-label="Clear search"
+        title={tr("Clear search")}
+        aria-label={tr("Clear search")}
         className="mt-1 shrink-0 rounded p-1 text-gray-500 transition-colors hover:bg-gray-800 hover:text-stack-white"
       >
         <CloseCircle size={16} variant="Linear" color="currentColor" />

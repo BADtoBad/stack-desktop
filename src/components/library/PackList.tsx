@@ -1,3 +1,4 @@
+import { tr } from '../../studio/i18n';
 import { usePacks } from '../../hooks/usePacks';
 import { useUiStore } from '../../stores/uiStore';
 import { PackItem } from './PackItem';
@@ -11,11 +12,11 @@ export function PackList() {
   return (
     <div className="flex flex-col gap-1 p-3">
       <h3 className="mb-1 px-2 text-xs font-semibold uppercase tracking-widest text-gray-500">
-        Packs
+        {tr("Packs")}
       </h3>
-      {isLoading && <div className="px-2 text-xs text-gray-500">Loading...</div>}
+      {isLoading && <div className="px-2 text-xs text-gray-500">{tr("Loading...")}</div>}
       {!isLoading && packs.length === 0 && (
-        <div className="px-2 text-xs text-gray-500">No packs yet. Add a folder to start.</div>
+        <div className="px-2 text-xs text-gray-500">{tr("No packs yet. Add a folder to start.")}</div>
       )}
       {packs.map((pack) => (
         <PackItem

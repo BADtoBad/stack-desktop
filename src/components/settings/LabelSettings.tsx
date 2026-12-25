@@ -1,3 +1,4 @@
+import { tr } from '../../studio/i18n';
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '../ui/Button';
@@ -53,7 +54,7 @@ export function LabelSettings() {
 
   const removeLabel = async (name: string) => {
     const ok = window.confirm(
-      `Delete the label "${name}"?\n\nIt is removed from every sample that carries it. Nothing else about those samples changes.`,
+      tr("Delete the label \"{0}\"?\n\nIt is removed from every sample that carries it. Nothing else about those samples changes.", name),
     );
     if (!ok) return;
     setBusy(true);
@@ -70,7 +71,7 @@ export function LabelSettings() {
     <div className="flex flex-col gap-2 px-3 py-2">
       {labels.length === 0 ? (
         <div className="rounded-md border border-dashed border-gray-700 p-4 text-center text-xs text-gray-500">
-          No labels yet. Add one here, or create it from a sample's right-click menu.
+          {tr("No labels yet. Add one here, or create it from a sample's right-click menu.")}
         </div>
       ) : (
         labels.map((label) => (
@@ -83,8 +84,8 @@ export function LabelSettings() {
                 onClick={() => setOpenColor(openColor === label.name ? null : label.name)}
                 className="h-4 w-4 shrink-0 rounded-full ring-offset-2 ring-offset-gray-800 transition-transform hover:scale-110"
                 style={{ backgroundColor: label.color }}
-                aria-label={`Change colour of ${label.name}`}
-                title="Change colour"
+                aria-label={tr("Change colour of {0}", label.name)}
+                title={tr("Change colour")}
               />
               <input
                 type="text"
@@ -104,7 +105,7 @@ export function LabelSettings() {
                   }
                 }}
                 className="min-w-0 flex-1 rounded-md border border-transparent bg-transparent px-2 py-1 text-sm text-stack-white focus:border-gray-600 focus:outline-none"
-                aria-label="Label name"
+                aria-label={tr("Label name")}
               />
               <button
                 onClick={() => removeLabel(label.name)}
@@ -112,7 +113,7 @@ export function LabelSettings() {
                 className="flex shrink-0 items-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-xs text-gray-400 transition-colors hover:border-red-500/50 hover:bg-red-500/10 hover:text-red-300 disabled:opacity-40"
               >
                 <Trash size={14} color="currentColor" variant="Linear" />
-                Remove
+                {tr("Remove")}
               </button>
             </div>
             {openColor === label.name && (
@@ -133,7 +134,7 @@ export function LabelSettings() {
           icon={<Add size={14} color="currentColor" variant="Linear" />}
           onClick={addLabel}
         >
-          Add label
+          {tr("Add label")}
         </Button>
       </div>
     </div>

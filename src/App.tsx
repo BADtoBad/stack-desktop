@@ -1,3 +1,6 @@
+import { isMacDesktop } from './utils/platform';
+import { tr, useLanguage } from './studio/i18n';
+import { browse, go } from './studio/api';
 import { useEffect, useState, lazy, Suspense } from 'react';
 import { emit, listen } from '@tauri-apps/api/event';
 import { useQuery } from '@tanstack/react-query';
@@ -6,7 +9,7 @@ import { TitleBar } from './components/layout/TitleBar';
 import { Sidebar } from './components/layout/Sidebar';
 import { MobileSidebar } from './components/layout/MobileSidebar';
 import { MainPanel } from './components/layout/MainPanel';
-import { StatusBar } from './components/layout/StatusBar';
+import { ScanNotice } from './components/layout/ScanNotice';
 import { PlayerBar } from './components/player/PlayerBar';
 import { FolderPicker } from './components/library/FolderPicker';
 import { SpliceImportPrompt } from './components/library/SpliceImportPrompt';
@@ -25,7 +28,7 @@ const PluginsPage = lazy(() => import('./pages/PluginsPage').then((m) => ({ defa
 const SplicePage = lazy(() => import('./pages/SplicePage').then((m) => ({ default: m.SplicePage })));
 const SettingsPage = lazy(() => import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage })));
 import { OnboardingModal } from './components/onboarding/OnboardingModal';
-import { WhatsNewModal } from './components/WhatsNewModal';
+import { StudioController } from './studio/StudioDialogs';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { useUiStore } from './stores/uiStore';
 import { useFilterStore } from './stores/filterStore';
@@ -34,7 +37,7 @@ import { useLibrarySync } from './hooks/useLibrarySync';
 import { useKeyboard } from './hooks/useKeyboard';
 import { useTheme } from './hooks/useTheme';
 import { useStackDropListener } from './hooks/useStackDropListener';
-import { useWhatsNew } from './hooks/useWhatsNew';
+
 import { libraryService } from './services/libraryService';
 import { settingsService } from './services/settingsService';
 import { usePlayerStore } from './stores/playerStore';
@@ -42,6 +45,13 @@ import { usePlayerStore } from './stores/playerStore';
 const ONBOARDING_SEEN_KEY = 'stack:onboardingSeen';
 
 export default function App() {
+  const lang = useLanguage();
+  useEffect(() => {
+    if (!isMacDesktop || getCurrentWebviewWindow().label !== 'main') return;
+    const state = useUiStore.getState();
+    const page = useFilterStore.getState().filters.packView ? 'packs' : state.activePage;
+    emit('stack://menu-language', [lang, page]).catch(console.error);
+  }, [lang]);
   const [isOverlayWindow, setIsOverlayWindow] = useState(false);
   const [onboardingOpen, setOnboardingOpen] = useState(false);
   const activePage = useUiStore((s) => s.activePage);
@@ -77,7 +87,7 @@ export default function App() {
   useKeyboard();
   useTheme();
   useStackDropListener();
-  const { whatsNew, dismiss: dismissWhatsNew } = useWhatsNew();
+
 
   useEffect(() => {
     try {
@@ -119,10 +129,6 @@ export default function App() {
         libraryService.runReconciliation().catch((e) =>
           console.error('[App] Reconciliation failed:', e)
         );
-      } else {
-        libraryService.cleanCache().catch((e) =>
-          console.error('[App] Clean cache failed:', e)
-        );
       }
     }).catch(() => {});
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -131,11 +137,10 @@ export default function App() {
   useEffect(() => {
     const unlistenPromise = listen<string>('stack://menu-navigate', (event) => {
       const route = event.payload;
+      if(route==='packs'||route==='favorites'){browse(route);return;}
+      if(route==='browser'){go();return;}
       setPathPrefix(null);
       if (
-        route === 'browser' ||
-        route === 'packs' ||
-        route === 'favorites' ||
         route === 'presets' ||
         route === 'midi' ||
         route === 'plugins' ||
@@ -143,7 +148,7 @@ export default function App() {
         route === 'splice' ||
         route === 'settings'
       ) {
-        const page = route === 'packs' ? 'pack' : route;
+        const page = route;
         setActivePage(page);
       }
     });
@@ -163,8 +168,7 @@ export default function App() {
     const unlistenPromise = listen('stack://menu-focus-search', () => {
       const search = document.getElementById('global-search') as HTMLInputElement | null;
       if (!search) return;
-      setPathPrefix(null);
-      if (activePage !== 'browser') setActivePage('browser');
+      // Focusing the field must not discard the current scope.
       search.focus();
       search.select();
     });
@@ -172,15 +176,6 @@ export default function App() {
       unlistenPromise.then((fn) => fn());
     };
   }, [activePage, setActivePage, setPathPrefix]);
-
-  useEffect(() => {
-    try {
-      const seen = localStorage.getItem(ONBOARDING_SEEN_KEY) === 'true';
-      if (!seen) setOnboardingOpen(true);
-    } catch {
-      setOnboardingOpen(true);
-    }
-  }, []);
 
   useEffect(() => {
     const onOpen = () => setOnboardingOpen(true);
@@ -234,7 +229,7 @@ export default function App() {
       </div>
       <SampleEditor />
       <PlayerBar />
-      <StatusBar />
+      <ScanNotice />
       {/* Phone-width nav drawer — overlays the layout rather than occupying a
           column in it, so it lives outside the main flex row. */}
       <MobileSidebar />
@@ -245,13 +240,7 @@ export default function App() {
         onNavigateProjects={() => setActivePage('projects')}
         onNavigateBrowser={() => setActivePage('browser')}
       />
-      {whatsNew && !onboardingOpen && (
-        <WhatsNewModal
-          version={whatsNew.version}
-          notes={whatsNew.notes}
-          onClose={dismissWhatsNew}
-        />
-      )}
+      <StudioController />
     </div>
   );
 }
@@ -259,9 +248,9 @@ export default function App() {
 function FirstLaunchEmpty() {
   return (
     <div className="flex h-full w-full flex-col items-center justify-center gap-4 px-6 text-center">
-      <h2 className="text-2xl font-bold text-stack-white">Add your first folder</h2>
+      <h2 className="text-lg font-semibold text-stack-white">{tr("添加第一个音效文件夹")}</h2>
       <p className="text-sm text-gray-400">
-        Point Stack to a sample library folder to start indexing.
+        {tr("选取文件夹后，Stack Studio 会索引其中的音效，原文件会留在原处。")}
       </p>
       <FolderPicker />
       <SpliceImportPrompt />

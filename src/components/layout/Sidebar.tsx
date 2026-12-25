@@ -1,10 +1,10 @@
+import { tr } from '../../studio/i18n';
 import { Fragment, useCallback, useEffect, useRef } from 'react';
-import { ScrollArea } from '../ui/ScrollArea';
-import { LibraryTree } from '../library/LibraryTree';
-import { SidebarNav, useVisibleNavItems } from './SidebarNav';
-import { useUiStore, MIN_WIDTH } from '../../stores/uiStore';
+import { StudioSidebar } from '../../studio/Studio';
+
+import { useVisibleNavItems } from './SidebarNav';
+import { useUiStore, MIN_WIDTH, DEFAULT_WIDTH } from '../../stores/uiStore';
 import { useFilterStore } from '../../stores/filterStore';
-import { LogoIcon, LogoWordmark } from '../ui/Logo';
 
 /**
  * The desktop sidebar. Hidden below `md` — at phone width the same nav is
@@ -73,13 +73,6 @@ export function Sidebar() {
   if (!sidebarOpen) {
     return (
       <aside className="relative hidden w-12 shrink-0 flex-col items-center gap-1 border-r border-gray-700 bg-gray-900 py-2 md:flex">
-        {/* Logo icon only */}
-        <div className="flex h-8 w-8 items-center justify-center">
-          <LogoIcon height={18} className="w-auto select-none" />
-        </div>
-
-        <div className="my-1 w-6 border-t border-gray-700" />
-
         {/* Nav icons */}
         {navItems.map((item) => {
           const Icon = item.icon;
@@ -116,10 +109,10 @@ export function Sidebar() {
           onMouseDown={onMouseDown}
           onDoubleClick={() => {
             toggleSidebar();
-            setSidebarWidth(240);
+            setSidebarWidth(DEFAULT_WIDTH);
           }}
           className="absolute right-0 top-0 h-full w-1 cursor-col-resize transition-colors hover:bg-stack-fire/40 active:bg-stack-fire/60"
-          title="Drag to expand · Double-click to expand"
+          title={tr("Drag to expand · Double-click to expand")}
         />
       </aside>
     );
@@ -131,25 +124,14 @@ export function Sidebar() {
       className="relative hidden shrink-0 flex-col border-r border-gray-700 bg-gray-900 md:flex"
       style={{ width: sidebarWidth }}
     >
-      {/* Header row: logo only */}
-      <div className="flex items-center px-4 pb-1 pt-3">
-        <LogoWordmark height={20} className="w-auto select-none" />
-      </div>
-
-      <SidebarNav />
-
-      <div className="mx-0 mt-2 h-px w-full bg-gray-700" />
-
-      <ScrollArea className="flex-1">
-        <LibraryTree />
-      </ScrollArea>
+      <StudioSidebar />
 
       {/* Drag handle — right edge */}
       <div
         onMouseDown={onMouseDown}
-        onDoubleClick={() => setSidebarWidth(240)}
+        onDoubleClick={() => setSidebarWidth(DEFAULT_WIDTH)}
         className="absolute right-0 top-0 h-full w-1 cursor-col-resize transition-colors hover:bg-stack-fire/40 active:bg-stack-fire/60"
-        title="Drag to resize · Double-click to reset"
+        title={tr("Drag to resize · Double-click to reset")}
       />
     </aside>
   );

@@ -1,3 +1,4 @@
+import { tr } from '../../studio/i18n';
 import { editorEngine } from '../../services/editorEngine';
 import { useEditorStore, WAVE_COLORS, type WaveStyle } from '../../stores/editorStore';
 import type { ContextMenuItem } from '../ui/ContextMenu';
@@ -30,9 +31,9 @@ export function buildWaveformMenu(
 ): ContextMenuItem[] {
   const SEP: ContextMenuItem = { label: '—', disabled: true, onSelect: () => {} };
   return [
-    { label: `Add cue at ${posSec.toFixed(2)}s`, onSelect: () => a.addCue(posSec) },
+    { label: tr("Add cue at {0}s", posSec.toFixed(2)), onSelect: () => a.addCue(posSec) },
     {
-      label: 'Remove nearest cue',
+      label: tr("Remove nearest cue"),
       disabled: !cues.length,
       onSelect: () => {
         if (!cues.length) return;
@@ -44,35 +45,35 @@ export function buildWaveformMenu(
     },
     SEP,
     {
-      label: 'Set loop start here',
+      label: tr("Set loop start here"),
       onSelect: () => editorEngine.setLoop(true, posSec, Math.max(loopEnd, posSec + 0.05)),
     },
     {
-      label: 'Set loop end here',
+      label: tr("Set loop end here"),
       onSelect: () => editorEngine.setLoop(true, Math.min(loopStart, posSec - 0.05), posSec),
     },
-    { label: 'Clear loop', disabled: !loopOn, onSelect: () => editorEngine.setLoop(false) },
+    { label: tr("Clear loop"), disabled: !loopOn, onSelect: () => editorEngine.setLoop(false) },
     SEP,
-    { label: 'Zoom in', onSelect: () => a.zoomTo(a.zoom * 1.5, posSec) },
-    { label: 'Zoom out', onSelect: () => a.zoomTo(a.zoom / 1.5, posSec) },
-    { label: 'Reset view', onSelect: () => useEditorStore.getState().resetView() },
+    { label: tr("Zoom in"), onSelect: () => a.zoomTo(a.zoom * 1.5, posSec) },
+    { label: tr("Zoom out"), onSelect: () => a.zoomTo(a.zoom / 1.5, posSec) },
+    { label: tr("Reset view"), onSelect: () => useEditorStore.getState().resetView() },
     SEP,
     ...WAVE_COLORS.map((c) => ({
-      label: `${a.waveColor.toLowerCase() === c.hex.toLowerCase() ? '● ' : '  '}Color · ${c.name}`,
+      label: tr("{0}Color · {1}", a.waveColor.toLowerCase() === c.hex.toLowerCase() ? '● ' : '  ', c.name),
       onSelect: () => a.setWaveColor(c.hex),
     })),
     SEP,
     {
-      label: `${a.waveStyle === 'filled' ? '● ' : '  '}Style · Filled`,
+      label: tr("{0}Style · Filled", a.waveStyle === 'filled' ? '● ' : '  '),
       onSelect: () => a.setWaveStyle('filled'),
     },
     {
-      label: `${a.waveStyle === 'line' ? '● ' : '  '}Style · Line`,
+      label: tr("{0}Style · Line", a.waveStyle === 'line' ? '● ' : '  '),
       onSelect: () => a.setWaveStyle('line'),
     },
     SEP,
     {
-      label: `${a.showBeatGrid ? '● ' : '  '}Beat grid${a.hasBpm ? '' : ' (track has no BPM)'}`,
+      label: tr("{0}Beat grid{1}", a.showBeatGrid ? '● ' : '  ', a.hasBpm ? '' : ' (track has no BPM)'),
       disabled: !a.hasBpm,
       onSelect: () => a.setShowBeatGrid(!a.showBeatGrid),
     },

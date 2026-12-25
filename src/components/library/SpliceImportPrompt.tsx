@@ -1,3 +1,4 @@
+import { tr } from '../../studio/i18n';
 import { useState } from 'react';
 import { Button } from '../ui/Button';
 import { CloseCircle, Import, SpliceLogo } from '../ui/icons';
@@ -40,10 +41,10 @@ export function SpliceImportPrompt() {
       <SpliceLogo size={20} className="shrink-0 text-stack-fire" />
       <div className="min-w-0 flex-1">
         <div className="text-sm font-semibold text-stack-white">
-          Splice library found — {detected.totalPacks.toLocaleString()} packs
+          {tr("Splice library found —")} {tr(detected.totalPacks === 1 ? '{0} pack' : '{0} packs', detected.totalPacks.toLocaleString())}
         </div>
         <div className="mono truncate text-xs text-gray-500" title={detected.root}>
-          {folders === 1 ? detected.root : `${detected.root} · ${folders} folders`}
+          {folders === 1 ? detected.root : tr("{0} · {1} folders", detected.root, folders)}
         </div>
       </div>
       <Button
@@ -53,12 +54,12 @@ export function SpliceImportPrompt() {
         icon={<Import size={14} variant="Linear" color="currentColor" />}
         onClick={() => importLibrary.mutate(detected)}
       >
-        {importLibrary.isPending ? 'Importing…' : 'Import'}
+        {importLibrary.isPending ? tr("Importing…") : tr("Import")}
       </Button>
       <button
         type="button"
         onClick={dismiss}
-        aria-label="Dismiss Splice import"
+        aria-label={tr("Dismiss Splice import")}
         className="shrink-0 text-gray-500 transition-colors hover:text-stack-white"
       >
         <CloseCircle size={16} color="currentColor" variant="Linear" />

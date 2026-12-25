@@ -1,0 +1,117 @@
+/* The sticky header and virtual rows must use the same available width.
+   The inspector and the resizable sidebar can change it independently of
+   the window. Keep the waveform at the leading edge of its own column. */
+[data-preview-band] {
+  container: asset-band / inline-size;
+  --name-grow: 0;
+  --name-basis: clamp(184px, 11% + 129px, 320px);
+}
+
+[data-preview-band] [data-column-name] {
+  min-width: 160px;
+}
+
+[data-preview-band] [data-column-absorb] {
+  flex: none;
+  justify-content: flex-start;
+  padding-inline: 12px clamp(8px, 2cqi, 32px);
+  gap: clamp(8px, 1.75cqi, 28px);
+}
+
+[data-preview-band] [data-column-wave] {
+  display: flex;
+  flex: none;
+  width: clamp(120px, 24cqi - 36px, 222px);
+}
+
+[data-preview-band] [data-column-folder] {
+  display: block;
+  flex: 1 1 0%;
+  min-width: 80px;
+  max-width: var(--stack-col-folder-w, 480px);
+}
+
+[data-preview-band] [data-column-actions] {
+  margin-left: auto;
+}
+
+/* Treat the waveform and filename as one unit. Distribute only the
+   remaining space across visible metadata and the trailing actions. */
+@container asset-band (min-width: 820px) {
+  [data-preview-band] [data-column-absorb] {
+    display: contents;
+  }
+
+  [data-column-wave] {
+    margin-left: 12px;
+  }
+
+  [data-preview-band] [data-column-folder] {
+    flex: 0 1 auto;
+  }
+
+  :is([data-column-time], [data-column-key], [data-column-bpm],
+      [data-column-folder], [data-column-spec]) {
+    margin-left: auto;
+  }
+}
+
+/* Wider lists can show the format once, even when the name has tags.
+   The optional musical columns need an extra 120px before this fits. */
+@container asset-band (min-width: 1040px) {
+  [data-preview-band='standard'] [data-column-spec] {
+    display: block;
+  }
+}
+
+@container asset-band (min-width: 1160px) {
+  [data-preview-band='music'] [data-column-spec] {
+    display: block;
+  }
+}
+
+[data-column-spec] {
+  flex: 0 0 166px;
+  padding-left: 12px;
+}
+
+/* A saved width from a large display must not push transport controls
+   outside the list when the inspector opens on a small one. */
+[data-preview-band] :is([data-column-time], [data-column-key], [data-column-bpm]) {
+  max-width: max(50px, 10cqi - 20px);
+}
+
+@container asset-band (max-width: 780px) {
+  [data-preview-band='music'] [data-column-folder] {
+    display: none;
+  }
+}
+
+@container asset-band (max-width: 660px) {
+  [data-preview-band] [data-column-folder] {
+    display: none;
+  }
+}
+
+@container asset-band (max-width: 620px) {
+  [data-column-key],
+  [data-column-bpm] {
+    display: none;
+  }
+}
+
+@container asset-band (max-width: 510px) {
+  [data-preview-band] [data-column-time] {
+    display: none;
+  }
+
+  [data-preview-band] [data-column-wave] {
+    width: clamp(68px, 100cqi - 310px, 120px);
+  }
+}
+
+@container asset-band (max-width: 384px) {
+  [data-preview-band] [data-column-absorb] {
+    display: none;
+  }
+}

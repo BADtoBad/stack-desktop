@@ -47,7 +47,7 @@ export function Checkbox({
 
         {/* Visual box */}
         <span
-          className={`flex h-4 w-4 items-center justify-center rounded border transition-colors
+          className={`flex h-4 w-4 items-center justify-center rounded border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-stack-white peer-focus-visible:ring-offset-1 peer-focus-visible:ring-offset-stack-black
             ${
               checked
                 ? 'border-stack-fire bg-stack-fire'
@@ -88,7 +88,7 @@ export function Checkbox({
             >
               <path
                 d="M1 1H7"
-                stroke="var(--color-stack-fire)"
+                stroke="var(--color-accent)"
                 strokeWidth="1.6"
                 strokeLinecap="round"
               />

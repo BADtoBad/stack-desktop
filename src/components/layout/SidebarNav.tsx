@@ -1,3 +1,4 @@
+import { tr } from '../../studio/i18n';
 import { useEffect, useRef, useState } from 'react';
 import { SidebarFolderRow } from './SidebarFolderRow';
 import { useUiStore, type ActivePage } from '../../stores/uiStore';
@@ -24,13 +25,13 @@ export const NAV_ITEMS: Array<{
   /** Rule above the row — Splice is a separate library, not another view. */
   dividerBefore?: boolean;
 }> = [
-  { id: 'browser',   label: 'Browser',   icon: Element3    },
-  { id: 'pack',      label: 'Packs',     icon: Folder      },
-  { id: 'favorites', label: 'Favorites', icon: HeartAdd    },
-  { id: 'presets',   label: 'Presets',   icon: DocumentText },
+  { id: 'browser',   get label() { return tr("Browser"); },   icon: Element3    },
+  { id: 'pack',      get label() { return tr("Packs"); },     icon: Folder      },
+  { id: 'favorites', get label() { return tr("Favorites"); }, icon: HeartAdd    },
+  { id: 'presets',   get label() { return tr("Presets"); },   icon: DocumentText },
   { id: 'midi',      label: 'MIDI',      icon: Cpu         },
-  { id: 'plugins',   label: 'Plugins',   icon: MusicFilter },
-  { id: 'projects',  label: 'Projects',  icon: MusicSquare },
+  { id: 'plugins',   get label() { return tr("Plugins"); },   icon: MusicFilter },
+  { id: 'projects',  get label() { return tr("Projects"); },  icon: MusicSquare },
   { id: 'splice',    label: 'Splice',    icon: SpliceLogo, dividerBefore: true },
 ];
 
@@ -126,7 +127,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
                 <button
                   onClick={() => setFavoritesExpanded((v) => !v)}
                   className="mr-1 flex h-10 w-10 shrink-0 items-center justify-center rounded text-gray-500 hover:bg-gray-700/60 hover:text-stack-white md:h-6 md:w-6"
-                  aria-label={favoritesExpanded ? 'Collapse favorites' : 'Expand favorites'}
+                  aria-label={favoritesExpanded ? tr("Collapse favorites") : tr("Expand favorites")}
                 >
                   {favoritesExpanded ? (
                     <ArrowDown2 size={13} color="currentColor" variant="Linear" />

@@ -1,3 +1,4 @@
+import { tr } from '../../studio/i18n';
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { useFilterStore } from '../../stores/filterStore';
@@ -5,15 +6,15 @@ import { ArrowSwapVertical } from '../ui/icons';
 import type { SortField } from '../../types';
 
 const SORT_FIELDS: Array<{ field: SortField; label: string }> = [
-  { field: 'relevance', label: 'Relevance' },
-  { field: 'mostRecent', label: 'Most Recent' },
-  { field: 'mostUsed', label: 'Most Used' },
-  { field: 'filename', label: 'Name' },
+  { field: 'relevance', get label() { return tr("相关性"); } },
+  { field: 'mostRecent', get label() { return tr("最近播放"); } },
+  { field: 'mostUsed', get label() { return tr("常用优先"); } },
+  { field: 'filename', get label() { return tr("文件名"); } },
   { field: 'bpm',      label: 'BPM' },
-  { field: 'key',      label: 'Key' },
-  { field: 'duration', label: 'Length' },
-  { field: 'pack',     label: 'Pack' },
-  { field: 'added',    label: 'Date Added' },
+  { field: 'key',      get label() { return tr("Key"); } },
+  { field: 'duration', get label() { return tr("时长"); } },
+  { field: 'pack',     get label() { return tr("音效包"); } },
+  { field: 'added',    get label() { return tr("添加时间"); } },
 ];
 
 // Recency/usage fields read naturally newest/most first; the rest A→Z, low→high.
@@ -34,7 +35,7 @@ export function SortDropdown() {
   // moment between emptying the box and the store restoring the old sort.
   const fields = hasQuery ? SORT_FIELDS : SORT_FIELDS.filter((f) => f.field !== 'relevance');
   const currentLabel =
-    SORT_FIELDS.find((f) => f.field === sort.field)?.label ?? 'Sort';
+    SORT_FIELDS.find((f) => f.field === sort.field)?.label ?? tr("Sort");
 
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -117,7 +118,7 @@ export function SortDropdown() {
       <button
         ref={triggerRef}
         onClick={toggle}
-        className="flex h-10 cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg border border-gray-600 bg-transparent pl-3 pr-2.5 text-xs font-medium text-gray-300 transition-colors hover:border-gray-500 hover:bg-gray-800 hover:text-stack-white md:h-8"
+        className="flex h-10 cursor-pointer items-center gap-2 whitespace-nowrap rounded-md border border-gray-600 bg-transparent pl-3 pr-2.5 text-sm font-normal text-gray-300 transition-colors hover:border-gray-500 hover:bg-gray-800 hover:text-stack-white md:h-control"
         aria-expanded={open}
         aria-haspopup="true"
       >

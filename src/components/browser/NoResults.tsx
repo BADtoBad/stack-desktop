@@ -1,3 +1,4 @@
+import { tr } from '../../studio/i18n';
 import { useFilterStore } from '../../stores/filterStore';
 import { useFacetCounts } from '../../hooks/useFacetCounts';
 import { useSearchSuggestions } from '../../hooks/useSearchSuggestions';
@@ -51,13 +52,13 @@ export function NoResults({ noun }: { noun: string }) {
   if (!query) {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-2 text-gray-500">
-        <div className="text-lg font-semibold text-gray-400">No {noun} found</div>
-        <div className="text-sm">Try clearing your filters, or add a folder in Settings.</div>
+        <div className="text-lg font-semibold text-gray-400">{tr("没有匹配的")}{noun}</div>
+        <div className="text-sm">{tr("可以清除筛选，或添加新的文件夹。")}</div>
         <button
           onClick={resetFilters}
           className="mt-2 rounded-lg border border-gray-700 px-3 py-1.5 text-sm text-gray-300 transition-colors hover:border-stack-fire hover:text-stack-white"
         >
-          Clear all filters
+          {tr("清除筛选")}
         </button>
       </div>
     );
@@ -68,11 +69,11 @@ export function NoResults({ noun }: { noun: string }) {
       <div className="flex w-full max-w-lg flex-col gap-6">
         <div className="flex flex-col gap-1">
           <div className="text-lg font-semibold text-gray-300">
-            No {noun} for “<span className="text-stack-white">{query}</span>”
+            {tr("没有与“")}<span className="text-stack-white">{query}</span>{tr("”匹配的")}{noun}
           </div>
           {corrections.length > 0 ? (
             <div className="text-sm text-gray-500">
-              Did you mean{' '}
+              {tr("是否想搜索")}{' '}
               {corrections.map((c, i) => (
                 <span key={c}>
                   {i > 0 && ', '}
@@ -88,13 +89,13 @@ export function NoResults({ noun }: { noun: string }) {
             </div>
           ) : (
             <div className="text-sm text-gray-500">
-              Check the spelling, or start from what your library has.
+              {tr("请检查拼写，或换一个关键词。")}
             </div>
           )}
         </div>
 
         {popular.length > 0 && (
-          <Section title="Popular searches">
+          <Section title={tr("库内常用搜索")}>
             {popular.slice(0, 6).map((t) => (
               <Chip key={t} label={t} onClick={() => search(t)} />
             ))}
@@ -102,7 +103,7 @@ export function NoResults({ noun }: { noun: string }) {
         )}
 
         {genres.length > 0 && (
-          <Section title="Top genres">
+          <Section title={tr("常见风格")}>
             {genres.map((g) => (
               <Chip
                 key={g.value}
@@ -117,7 +118,7 @@ export function NoResults({ noun }: { noun: string }) {
         )}
 
         {instruments.length > 0 && (
-          <Section title="Top instruments">
+          <Section title={tr("常见音色")}>
             {instruments.map((f) => (
               <Chip
                 key={f.value}

@@ -255,6 +255,13 @@ impl AssetRepository {
 
             for (asset, content_hash) in items {
                 let tags = serde_json::to_string(&asset.user_tags)?;
+                // Consume the demo tags once, in the same transaction as the asset and FTS row.
+                #[cfg(feature = "demo-library")]
+                let tags = {
+                    tx.query_row("DELETE FROM studio_meta WHERE key=?1 RETURNING value",
+                        [format!("demo-tags:{}", asset.path)], |row| row.get::<_, String>(0))
+                        .optional()?.unwrap_or(tags)
+                };
                 let meta = serde_json::to_string(&asset.meta)?;
                 let waveform = asset.waveform_data.as_ref().map(|v| waveform_to_base64(v));
 
@@ -307,6 +314,7 @@ impl AssetRepository {
 
                 // FTS5 does not support ON CONFLICT: remove the stale entry
                 // (re-index only), then insert under the row's actual id.
+                let existing_id_for_tags = existing_id.is_some();
                 let row_id = match existing_id {
                     Some(prev) => {
                         fts_del_stmt.execute([&prev]).ok();
@@ -320,7 +328,12 @@ impl AssetRepository {
                         asset.filename,
                         asset.pack_name,
                         asset.instrument,
-                        tags,
+                        if existing_id_for_tags {
+                            tx.query_row("SELECT COALESCE(user_tags, '[]') FROM assets WHERE id=?1",
+                                [&row_id], |row| row.get::<_, String>(0))?
+                        } else {
+                            tags
+                        },
                         asset.subtype,
                         asset.genre
                     ])
@@ -412,23 +425,38 @@ impl AssetRepository {
         Ok(deleted)
     }
 
-    pub fn mark_missing(&self, cutoff: i64) -> Result<usize> {
+    pub fn mark_missing(&self, cutoff: i64, unavailable: &[&str]) -> Result<usize> {
         let conn = self.db.get()?;
+        // Exact directory boundaries, including names with SQL wildcards, e.g. FX_01%.
         let n = conn.execute(
             "UPDATE assets SET index_status = 'missing', updated_at = strftime('%s','now') \
-             WHERE last_seen_at < ?1 AND index_status != 'missing'",
-            params![cutoff],
+             WHERE last_seen_at < ?1 AND index_status != 'missing' \
+             AND NOT EXISTS (SELECT 1 FROM json_each(?2) AS root \
+                 WHERE instr(assets.path, rtrim(root.value, '/') || '/') = 1)",
+            params![cutoff, serde_json::to_string(unavailable)?],
         )?;
         Ok(n)
     }
 
     pub fn mark_missing_under_path(&self, path: &str) -> Result<usize> {
         let conn = self.db.get()?;
-        let like = format!("{}/%", path.trim_end_matches('/'));
+        // A failed waveform read or watcher notification can race a volume disconnect.
+        // Mirror the reconciler and keep an offline library searchable.
+        let mut roots = conn.prepare(
+            "SELECT path, is_active FROM watched_folders WHERE path = ?1 OR instr(?1, rtrim(path, '/') || '/') = 1",
+        )?;
+        let mut rows = roots.query([path])?;
+        while let Some(row) = rows.next()? {
+            let root: String = row.get(0)?;
+            if !row.get::<_, bool>(1)? || !std::path::Path::new(&root).is_dir() {
+                return Ok(0);
+            }
+        }
+        let prefix = format!("{}/", path.trim_end_matches('/'));
         let n = conn.execute(
             "UPDATE assets SET index_status = 'missing', updated_at = strftime('%s','now') \
-             WHERE (path = ?1 OR path LIKE ?2) AND index_status != 'missing'",
-            params![path, like],
+             WHERE (path = ?1 OR instr(path, ?2) = 1) AND index_status != 'missing'",
+            params![path, prefix],
         )?;
         Ok(n)
     }

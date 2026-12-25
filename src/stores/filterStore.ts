@@ -90,16 +90,7 @@ export const useFilterStore = create<FilterStore>((set) => ({
   sort: loadSort(),
   sortBeforeSearch: null,
 
-  // A new search starts from a clean slate. Leaving BPM, key, instrument and
-  // the rest in place meant a search silently ran inside whatever was set
-  // before, and returned nothing with no visible reason why. The view's own
-  // context survives: which tab you are on (`types`), where you are scoped
-  // (`pathPrefix`/`pathPrefixes`) and which pack you picked.
-  // Relevance rides on the same branch, for the same reason: with a query in
-  // the box, "most relevant" is what the list is for, and `last_played` is
-  // NULL for most of the library, so the old default left every result in one
-  // tied block ordered by id. Emptying the box hands the list back to whatever
-  // sort was in force before.
+  // Text and visible facets compose. Restore the previous sort on clear.
   setQuery: (query) =>
     set((s) => {
       const next = query.trim();
@@ -116,14 +107,7 @@ export const useFilterStore = create<FilterStore>((set) => ({
         return { filters: { ...s.filters, query } };
       }
       return {
-        filters: {
-          ...DEFAULT_FILTERS,
-          query,
-          types: s.filters.types,
-          packIds: s.filters.packIds,
-          pathPrefix: s.filters.pathPrefix,
-          pathPrefixes: s.filters.pathPrefixes,
-        },
+        filters: { ...s.filters, query },
         sort: RELEVANCE_SORT,
         sortBeforeSearch: s.sort.field === 'relevance' ? s.sortBeforeSearch : s.sort,
       };
@@ -193,7 +177,7 @@ export const useFilterStore = create<FilterStore>((set) => ({
   clearTags: () => set((s) => ({ filters: { ...s.filters, tags: [] } })),
 
   setPathPrefix: (pathPrefix) =>
-    set((s) => ({ filters: { ...s.filters, pathPrefix } })),
+    set((s) => ({ filters: { ...s.filters, pathPrefix, sourceIds: undefined, sourceName: undefined, packView: false, collectionId: null, directOnly: false, untaggedOnly: false } })),
 
   setPathPrefixes: (pathPrefixes) =>
     set((s) => ({ filters: { ...s.filters, pathPrefixes } })),
@@ -207,7 +191,7 @@ export const useFilterStore = create<FilterStore>((set) => ({
   // dropped it. The page that set it clears it when it unmounts.
   resetFilters: () =>
     set((s) => ({
-      filters: { ...DEFAULT_FILTERS, pathPrefixes: s.filters.pathPrefixes },
+      filters: { ...DEFAULT_FILTERS, packView: s.filters.packView, sourceIds: s.filters.sourceIds, sourceName: s.filters.sourceName, untaggedOnly:s.filters.untaggedOnly, types:s.filters.types, pathPrefix: s.filters.pathPrefix, collectionId: s.filters.collectionId, directOnly: s.filters.directOnly, pathPrefixes: s.filters.pathPrefixes },
       // Clearing the filters clears the query with them, so a relevance sort
       // would be left ranking against nothing.
       sort: s.sort.field === 'relevance' ? s.sortBeforeSearch ?? DEFAULT_SORT : s.sort,

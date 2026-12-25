@@ -1,3 +1,4 @@
+import { tr } from '../studio/i18n';
 // Transport shim for `@tauri-apps/api/core`.
 //
 // Vite aliases `@tauri-apps/api/core` to this module (see vite.config.ts), so
@@ -104,13 +105,13 @@ async function httpInvoke<T>(cmd: string, args?: Record<string, unknown>): Promi
   if (!res.ok) {
     if (res.status === 401) {
       throw new Error(
-        'Not authorised. Reopen the link from Stack › Settings › Web access.',
+        tr("Not authorised. Reopen the link from Stack › Settings › Web access."),
       );
     }
     // Mirror Tauri's invoke(): reject with the backend error payload.
     throw body && typeof body === 'object' && body !== null && 'error' in body
       ? (body as { error: unknown }).error
-      : body ?? new Error(`ipc ${cmd} failed (${res.status})`);
+      : body ?? new Error(tr("ipc {0} failed ({1})", cmd, res.status));
   }
   return body as T;
 }

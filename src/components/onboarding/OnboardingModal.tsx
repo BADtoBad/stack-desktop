@@ -1,3 +1,4 @@
+import { tr, language } from '../../studio/i18n';
 import { useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Button } from '../ui/Button';
@@ -49,37 +50,37 @@ export function OnboardingModal({
   const slides = useMemo<Slide[]>(
     () => [
       {
-        kicker: 'Library setup',
+        kicker: tr("Library setup"),
         icon: <FolderAdd size={16} color="currentColor" variant="Bulk" />,
-        title: 'Add your first folder',
-        body: 'Open Settings and use Watched Folders to add your sample library. Stack will index it and keep it in sync.',
-        hints: ['Settings page', 'Watched Folders', 'Re-scan all'],
+        title: tr("Add your first folder"),
+        body: tr("Open Settings and use Watched Folders to add your sample library. Stack will index it and keep it in sync."),
+        hints: [tr("Settings page"), tr("Watched Folders"), tr("Re-scan all")],
         visual: 'folder',
-        ctaLabel: 'Open Settings',
+        ctaLabel: tr("Open Settings"),
         onCta: onNavigateSettings,
       },
       {
-        kicker: 'Project workflow',
+        kicker: tr("Project workflow"),
         icon: <Element3 size={16} color="currentColor" variant="Bulk" />,
-        title: 'Create and open projects',
-        body: 'Go to Projects to add DAW project folders and open them as focused workspaces with versions and metadata.',
-        hints: ['Projects tab', 'Add project folder', 'Open Project'],
+        title: tr("Create and open projects"),
+        body: tr("Go to Projects to add DAW project folders and open them as focused workspaces with versions and metadata."),
+        hints: [tr("Projects tab"), tr("Add project folder"), tr("Open Project")],
         visual: 'project',
-        ctaLabel: 'Open Projects',
+        ctaLabel: tr("Open Projects"),
         onCta: onNavigateProjects,
       },
       {
-        kicker: 'Editing',
+        kicker: tr("Editing"),
         icon: <Edit2 size={16} color="currentColor" variant="Bulk" />,
-        title: 'Use the edit tool',
-        body: 'In Browser, select a sample and open the editor from the bottom panel. Trim, reverse, and export edits quickly.',
-        hints: ['Browser tab', 'Select sample', 'Editor tools'],
+        title: tr("Use the edit tool"),
+        body: tr("In Browser, select a sample and open the editor from the bottom panel. Trim, reverse, and export edits quickly."),
+        hints: [tr("Browser tab"), tr("Select sample"), tr("Editor tools")],
         visual: 'editor',
-        ctaLabel: 'Open Browser',
+        ctaLabel: tr("Open Browser"),
         onCta: onNavigateBrowser,
       },
     ],
-    [onNavigateBrowser, onNavigateProjects, onNavigateSettings]
+    [language(), onNavigateBrowser, onNavigateProjects, onNavigateSettings]
   );
 
   if (!isOpen) return null;
@@ -97,13 +98,13 @@ export function OnboardingModal({
       >
         <div className="mb-5 flex items-center justify-between">
           <span className="mono text-xs text-gray-500">
-            Onboarding {index + 1}/{slides.length}
+            {tr("Onboarding")} {index + 1}/{slides.length}
           </span>
           <button
             onClick={onClose}
             className="text-xs text-gray-400 transition-colors hover:text-stack-white"
           >
-            Skip
+            {tr("Skip")}
           </button>
         </div>
 
@@ -147,7 +148,7 @@ export function OnboardingModal({
             disabled={index === 0}
             icon={<ArrowLeft2 size={14} color="currentColor" variant="Linear" />}
           >
-            Back
+            {tr("Back")}
           </Button>
           <Button
             variant="secondary"
@@ -159,7 +160,7 @@ export function OnboardingModal({
           <div className="ml-auto">
             {isLast ? (
               <Button variant="primary" size="sm" onClick={onClose}>
-                Finish
+                {tr("Finish")}
               </Button>
             ) : (
               <Button
@@ -168,7 +169,7 @@ export function OnboardingModal({
                 onClick={() => setIndex((v) => Math.min(slides.length - 1, v + 1))}
                 icon={<ArrowRight2 size={14} color="currentColor" variant="Linear" />}
               >
-                Next
+                {tr("Next")}
               </Button>
             )}
           </div>
@@ -183,8 +184,8 @@ function StepVisual({ kind }: { kind: 'folder' | 'project' | 'editor' }) {
     return (
       <div className="rounded-md border border-gray-700 bg-gray-900/70 p-3">
         <div className="mb-2 flex items-center justify-between">
-          <span className="mono text-[11px] text-gray-500">Watched folders</span>
-          <Badge tone="outline" className="text-[10px] px-1.5 py-0">+ Add</Badge>
+          <span className="mono text-[11px] text-gray-500">{tr("Watched folders")}</span>
+          <Badge tone="outline" className="text-[10px] px-1.5 py-0">{tr("+ Add")}</Badge>
         </div>
         <div className="space-y-1.5">
           <div className="truncate rounded bg-gray-800 px-2 py-1.5 mono text-[11px] text-gray-300">
@@ -202,7 +203,7 @@ function StepVisual({ kind }: { kind: 'folder' | 'project' | 'editor' }) {
     return (
       <div className="rounded-md border border-gray-700 bg-gray-900/70 p-3">
         <div className="mb-2 flex items-center justify-between">
-          <span className="mono text-[11px] text-gray-500">Projects</span>
+          <span className="mono text-[11px] text-gray-500">{tr("Projects")}</span>
           <Badge tone="accent" className="text-[10px] px-1.5 py-0">LIVE</Badge>
         </div>
         <div className="grid grid-cols-2 gap-2">
@@ -222,7 +223,7 @@ function StepVisual({ kind }: { kind: 'folder' | 'project' | 'editor' }) {
   return (
     <div className="rounded-md border border-gray-700 bg-gray-900/70 p-3">
       <div className="mb-2 flex items-center justify-between">
-        <span className="mono text-[11px] text-gray-500">Sample editor</span>
+        <span className="mono text-[11px] text-gray-500">{tr("Sample editor")}</span>
         <span className="mono text-[11px] text-stack-fire">00:12 / 00:44</span>
       </div>
       <div className="mb-3 overflow-hidden rounded bg-gray-800 p-2">

@@ -1,3 +1,4 @@
+import { tr } from '../../studio/i18n';
 import {
   useState,
   useRef,
@@ -112,7 +113,7 @@ export function Dropdown({
         onClick={toggle}
         // 40px tall below `md` so the trigger is thumb-sized; the desktop
         // 32px chip is untouched from `md` up.
-        className={`flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md border px-3 text-xs font-medium transition-colors md:h-8 ${
+        className={`flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md border px-2.5 text-sm font-normal transition-colors md:h-control ${
           active || open
             ? 'border-stack-fire bg-stack-fire/10 text-stack-fire'
             : 'border-gray-600 bg-transparent text-gray-300 hover:border-gray-500 hover:bg-gray-800 hover:text-stack-white'
@@ -178,9 +179,9 @@ export function DropdownClear({ onClick }: { onClick: () => void }) {
   return (
     <button
       onClick={onClick}
-      className="rounded-lg px-3 py-1.5 text-sm text-gray-400 transition-colors hover:bg-gray-700 hover:text-stack-white"
+      className="h-control rounded-md px-3 text-sm text-gray-400 transition-colors hover:bg-gray-700 hover:text-stack-white"
     >
-      Clear
+      {tr("清除")}
     </button>
   );
 }
@@ -194,9 +195,9 @@ export function DropdownClose({ onClick }: { onClick: () => void }) {
   return (
     <button
       onClick={onClick}
-      className="rounded-lg border border-gray-600 px-3 py-1.5 text-sm text-gray-300 transition-colors hover:border-gray-500 hover:bg-gray-800 hover:text-stack-white"
+      className="h-control rounded-md border border-gray-600 px-3 text-sm text-gray-300 transition-colors hover:border-gray-500 hover:bg-gray-800 hover:text-stack-white"
     >
-      Close
+      {tr("完成")}
     </button>
   );
 }

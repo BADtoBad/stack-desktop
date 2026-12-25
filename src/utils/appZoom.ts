@@ -51,6 +51,9 @@ export function currentZoom(): number {
 export function applyZoom(factor: number): number {
   const next = clamp(factor);
   current = next;
+  // Chrome shares the title bar with native window buttons. Keep it
+  // 52 macOS points tall while scaling the rest of the webview.
+  document.documentElement.style.setProperty('--interface-scale', String(next));
   try {
     if (next === DEFAULT_ZOOM) localStorage.removeItem(ZOOM_KEY);
     else localStorage.setItem(ZOOM_KEY, String(next));

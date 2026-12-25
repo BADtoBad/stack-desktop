@@ -1,3 +1,4 @@
+import { tr } from '../../studio/i18n';
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useUiStore } from "../../stores/uiStore";
 import { useEditorStore } from "../../stores/editorStore";
@@ -170,7 +171,7 @@ export function SampleEditor() {
     return (
       <EditorDock>
         <div className="px-4 py-6 text-sm text-gray-400">
-          The editor only supports audio samples. Selected: <b>{asset.type}</b>.
+          {tr("The editor only supports audio samples. Selected:")} <b>{asset.type}</b>.
         </div>
       </EditorDock>
     );
@@ -201,14 +202,13 @@ export function SampleEditor() {
             {currentTime.toFixed(2)}s / {duration.toFixed(2)}s
           </span>
           <span className="text-[10px] text-gray-600 hidden lg:inline">
-            Click: seek · Shift-drag: loop · Del: cut region · Right-click:
-            tools · ⌘/Ctrl-scroll: zoom
+            {tr("Click: seek · Shift-drag: loop · Del: cut region · Right-click: tools · ⌘/Ctrl-scroll: zoom")}
           </span>
           <button
             onClick={closeEditor}
             className="rounded p-1 text-gray-400 hover:bg-gray-800 hover:text-stack-white"
-            aria-label="Close editor"
-            title="Close (Esc)"
+            aria-label={tr("Close editor")}
+            title={tr("Close (Esc)")}
           >
             <CloseCircle size={18} color="currentColor" variant="Linear" />
           </button>

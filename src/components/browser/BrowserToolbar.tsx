@@ -1,4 +1,5 @@
-import { useState, useMemo } from 'react';
+import { tr } from '../../studio/i18n';
+import { useState, useMemo, type ReactNode } from 'react';
 import {
   Dropdown,
   DropdownSection,
@@ -23,19 +24,19 @@ import type { AssetType } from '../../types';
 // ─── constants ────────────────────────────────────────────────────────────────
 
 const TYPES: Array<{ value: AssetType | 'all'; label: string }> = [
-  { value: 'all',     label: 'All'       },
-  { value: 'sample',  label: 'Samples'  },
+  { value: 'all',     get label() { return tr("All"); }       },
+  { value: 'sample',  get label() { return tr("Samples"); }  },
   { value: 'midi',    label: 'MIDI'     },
-  { value: 'preset',  label: 'Presets'  },
-  { value: 'project', label: 'Projects' },
+  { value: 'preset',  get label() { return tr("Presets"); }  },
+  { value: 'project', get label() { return tr("Projects"); } },
 ];
 
 // Pretty labels for known instrument values
 const INSTRUMENT_LABELS: Record<string, string> = {
-  drum: 'Drums', bass: 'Bass', synth: 'Synth', lead: 'Lead',
-  pad: 'Pad', pluck: 'Pluck', chord: 'Chord', arp: 'Arp',
-  keys: 'Keys', piano: 'Piano', guitar: 'Guitar', strings: 'Strings',
-  brass: 'Brass', wind: 'Wind', vocal: 'Vocal', fx: 'FX',
+  get drum() { return tr("Drums"); }, get bass() { return tr("Bass"); }, get synth() { return tr("Synth"); }, get lead() { return tr("Lead"); },
+  get pad() { return tr("Pad"); }, get pluck() { return tr("Pluck"); }, get chord() { return tr("Chord"); }, get arp() { return tr("Arp"); },
+  get keys() { return tr("Keys"); }, get piano() { return tr("Piano"); }, get guitar() { return tr("Guitar"); }, get strings() { return tr("Strings"); },
+  get brass() { return tr("Brass"); }, get wind() { return tr("Wind"); }, get vocal() { return tr("Vocal"); }, get fx() { return tr("FX"); },
 };
 
 
@@ -72,7 +73,7 @@ function NumInput({
         e.stopPropagation();
         onSubmit();
       }}
-      className="mono h-9 w-24 rounded-lg border border-gray-600 bg-gray-800 px-3 text-sm text-stack-white outline-none focus:border-stack-fire"
+      className="mono h-control w-24 rounded-md border border-gray-600 bg-gray-800 px-3 text-sm text-stack-white outline-none focus:border-stack-fire"
     />
   );
 }
@@ -155,7 +156,7 @@ function BpmDropdown() {
               <span className="mono text-sm font-medium text-stack-white">
                 {draftMin ?? BPM_MIN}
               </span>
-              <span className="text-xs text-gray-500">BPM range</span>
+              <span className="text-xs text-gray-500">{tr("BPM range")}</span>
               <span className="mono text-sm font-medium text-stack-white">
                 {draftMax ?? BPM_MAX}
               </span>
@@ -210,7 +211,7 @@ function BpmDropdown() {
           <div className="flex items-center gap-3">
             <NumInput
               value={draftMin}
-              placeholder="Min"
+              placeholder={tr("Min")}
               onChange={setDraftMin}
               onSubmit={() => {
                 save();
@@ -220,7 +221,7 @@ function BpmDropdown() {
             <span className="text-gray-500">–</span>
             <NumInput
               value={draftMax}
-              placeholder="Max"
+              placeholder={tr("Max")}
               onChange={setDraftMax}
               onSubmit={() => {
                 save();
@@ -235,7 +236,7 @@ function BpmDropdown() {
             <div className="flex items-center gap-3">
               <NumInput
                 value={draftExact}
-                placeholder="e.g. 128"
+                placeholder={tr("e.g. 128")}
                 onChange={setDraftExact}
                 onSubmit={() => {
                   save();
@@ -258,18 +259,18 @@ function BpmDropdown() {
       <DropdownActions>
         <button
           onClick={clear}
-          className="rounded-lg px-3 py-1.5 text-sm text-gray-400 hover:bg-gray-700 hover:text-stack-white transition-colors"
+          className="rounded-md px-3 py-1.5 text-sm text-gray-400 hover:bg-gray-700 hover:text-stack-white transition-colors"
         >
-          Clear
+          {tr("Clear")}
         </button>
         <button
           onClick={() => {
             save();
             close();
           }}
-          className="rounded-lg bg-stack-fire px-4 py-1.5 text-sm font-medium text-stack-black hover:opacity-90 transition-opacity"
+          className="rounded-md bg-stack-fire px-4 py-1.5 text-sm font-medium text-stack-black hover:opacity-90 transition-opacity"
         >
-          Apply
+          {tr("Apply")}
         </button>
       </DropdownActions>
         </>
@@ -288,13 +289,13 @@ function InstrumentDropdown() {
 
   return (
     <FacetDropdown
-      title="Instrument"
-      plural="instruments"
+      title={tr("音色分类")}
       options={facets?.instruments ?? []}
       selected={instruments}
       onToggle={toggleInstrument}
       onClear={clearInstruments}
-      labels={INSTRUMENT_LABELS}
+      searchLabels={INSTRUMENT_LABELS}
+      editableValues
     />
   );
 }
@@ -307,8 +308,7 @@ function GenreDropdown() {
 
   return (
     <FacetDropdown
-      title="Genre"
-      plural="genres"
+      title={tr("风格")}
       options={facets?.genres ?? []}
       selected={genres}
       onToggle={toggleGenre}
@@ -321,17 +321,21 @@ function GenreDropdown() {
 
 export function BrowserToolbar({
   resultCount: _resultCount,
+  showCategories = true,
+  trailing,
   showFavoritesFilter = true,
   showPathChip = true,
   showTypeTabs = true,
   showKeyFilter = true,
   showBpmFilter = true,
-  searchPlaceholder = 'Search samples, packs, instruments…',
+  searchPlaceholder = tr("Search samples, packs, instruments…"),
   showSearch = false,
   showLoopTypeFilter = true,
   showLabelFilter = true,
 }: {
   resultCount: number;
+  showCategories?: boolean;
+  trailing?: ReactNode;
   showFavoritesFilter?: boolean;
   showPathChip?: boolean;
   showTypeTabs?: boolean;
@@ -355,10 +359,10 @@ export function BrowserToolbar({
   const { data: facets } = useFacetCounts();
 
   const liveCategories = useMemo(
-    () => (facets?.instruments ?? []).filter(
+    () => !showCategories ? [] : (facets?.instruments ?? []).filter(
       (f) => f.count > 0 || filters.instruments.includes(f.value)
     ),
-    [facets?.instruments, filters.instruments],
+    [showCategories, facets?.instruments, filters.instruments],
   );
 
   const pathLabel = filters.pathPrefix
@@ -366,17 +370,18 @@ export function BrowserToolbar({
     : null;
 
   const activeFilterCount =
-    filters.types.length +
+    (showTypeTabs ? filters.types.length : 0) +
+    filters.genres.length + filters.loopTypes.length +
     filters.packIds.length +
     filters.instruments.length +
     filters.keys.length +
     filters.scales.length +
     (filters.bpmMin != null || filters.bpmMax != null ? 1 : 0) +
-    filters.tags.length +
+    filters.tags.length + (filters.keywords?.length??0) +
     (filters.favoritesOnly ? 1 : 0);
 
   return (
-    <div className="shrink-0 border-b border-gray-700 bg-gray-900">
+    <div className="shrink-0 bg-stack-black">
 
       {/* ── Row 1: Type tabs ── */}
       {showTypeTabs && (
@@ -410,7 +415,7 @@ export function BrowserToolbar({
           visible, and `overflow-x-auto` here (rather than on the page) is
           what keeps the body from scrolling horizontally. Every child is
           pinned `shrink-0` so labels don't get squeezed into two lines. */}
-      <div className="flex items-center gap-2 px-3 py-2.5 max-md:overflow-x-auto max-md:scrollbar-none sm:gap-2.5 sm:px-6">
+      <div className="flex items-center gap-2 overflow-x-auto px-3 pb-2 pt-1 scrollbar-none sm:px-5">
         {showSearch && (
           <>
             <SmartSearch
@@ -423,7 +428,7 @@ export function BrowserToolbar({
           </>
         )}
 
-        <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
+        <div className="flex shrink-0 items-center gap-2">
           <InstrumentDropdown />
           <GenreDropdown />
           {showLoopTypeFilter && <LoopTypeDropdown />}
@@ -432,12 +437,10 @@ export function BrowserToolbar({
           {showBpmFilter && <BpmDropdown />}
         </div>
 
-        <div className="h-5 w-px shrink-0 bg-gray-700" />
-
         {showFavoritesFilter && (
           <button
             onClick={toggleFavoritesOnly}
-            className={`flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border px-3.5 md:h-9 text-sm font-normal transition-colors ${
+            className={`flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-md border px-2.5 md:h-control text-sm font-normal transition-colors ${
               filters.favoritesOnly
                 ? 'border-stack-fire bg-stack-fire/10 text-stack-fire'
                 : 'border-gray-600 text-gray-300 hover:border-gray-500 hover:bg-gray-800 hover:text-stack-white'
@@ -448,7 +451,7 @@ export function BrowserToolbar({
             ) : (
               <Heart size={14} variant="Linear" color="currentColor" />
             )}
-            Favorites
+            {tr("仅收藏")}
           </button>
         )}
 
@@ -456,7 +459,7 @@ export function BrowserToolbar({
         {showPathChip && pathLabel && (
           <button
             onClick={() => setPathPrefix(null)}
-            className="flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border border-stack-fire md:h-9 bg-stack-fire/10 px-3.5 text-sm text-stack-fire"
+            className="flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-md border border-stack-fire md:h-control bg-stack-fire/10 px-3.5 text-sm text-stack-fire"
             title={filters.pathPrefix ?? ''}
           >
             <CloseCircle size={13} variant="Linear" color="currentColor" />
@@ -470,32 +473,32 @@ export function BrowserToolbar({
               resetFilters();
               setDraft('');
             }}
-            className="shrink-0 whitespace-nowrap px-1 text-sm text-gray-500 transition-colors hover:text-stack-white"
+            className="shrink-0 whitespace-nowrap px-1 text-sm text-gray-300 transition-colors hover:text-stack-white"
           >
-            Clear all
+            {tr("清除筛选")}
           </button>
         )}
 
         <div className="hidden flex-1 md:block" />
+        {trailing}
       </div>
 
       {/* ── Row 3: Quick category strip — live from facet counts ── */}
       {liveCategories.length > 0 && (
-        <div className="flex items-center gap-1 sm:gap-1.5 overflow-x-auto px-3 sm:px-6 pb-2.5 scrollbar-none">
+        <div className="flex items-center gap-1 sm:gap-1.5 overflow-x-auto px-3 sm:px-5 pb-2 scrollbar-none">
           {liveCategories.map((f) => {
             const active = filters.instruments.includes(f.value);
-            const displayLabel = INSTRUMENT_LABELS[f.value] ?? (f.value.charAt(0).toUpperCase() + f.value.slice(1));
             return (
               <button
                 key={f.value}
                 onClick={() => toggleInstrument(f.value)}
-                className={`shrink-0 whitespace-nowrap rounded-lg px-3 py-2.5 text-xs transition-colors sm:px-3 sm:py-1.5 sm:text-sm ${
+                className={`shrink-0 whitespace-nowrap rounded-md px-3 py-2.5 text-xs transition-colors sm:h-control sm:px-2.5 sm:py-0 sm:text-sm ${
                   active
                     ? 'bg-stack-fire text-stack-black font-medium'
                     : 'bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-stack-white'
                 }`}
               >
-                {displayLabel}
+                {f.value}
               </button>
             );
           })}

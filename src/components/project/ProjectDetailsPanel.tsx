@@ -1,3 +1,4 @@
+import { tr, language } from '../../studio/i18n';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -174,7 +175,7 @@ export function ProjectDetailsPanel({
       const blocks = trackClips.map((clip, idx) => {
         const patternName =
           clip.patternIndex !== null && clip.patternIndex !== undefined
-            ? patternList[clip.patternIndex] ?? `Pattern ${clip.patternIndex + 1}`
+            ? patternList[clip.patternIndex] ?? tr("Pattern {0}", clip.patternIndex + 1)
             : null;
         return {
           key: `clip-${trackId}-${idx}`,
@@ -191,11 +192,11 @@ export function ProjectDetailsPanel({
         trackId,
         // Mixer-track names are a different domain (FX channels) but they're
         // the closest human-readable label we have for now.
-        label: mixerTrackNames[laneIdx] ?? `Track ${trackId + 1}`,
+        label: mixerTrackNames[laneIdx] ?? tr("Track {0}", trackId + 1),
         blocks,
       };
     });
-  }, [clips, patternList, mixerTrackNames, isPage]);
+  }, [language(), clips, patternList, mixerTrackNames, isPage]);
 
   const hasLayoutData = lanes.length > 0;
 
@@ -405,13 +406,13 @@ export function ProjectDetailsPanel({
             document.body.style.userSelect = 'none';
           }}
           className="absolute left-0 top-0 h-full w-1 -translate-x-1/2 cursor-col-resize transition-colors hover:bg-stack-fire/40 active:bg-stack-fire/60"
-          title="Drag to resize"
+          title={tr("Drag to resize")}
         />
       )}
       <header className="flex items-center justify-between border-b border-gray-700 px-4 py-3">
         <div className="min-w-0">
           <div className="text-[10px] uppercase tracking-widest text-stack-fire/70">
-            {mode === 'sidebar' ? 'Project details' : 'Project layout view'}
+            {mode === 'sidebar' ? tr("Project details") : tr("Project layout view")}
           </div>
           <div className="truncate text-sm font-semibold text-stack-white">{folderName}</div>
         </div>
@@ -424,30 +425,30 @@ export function ProjectDetailsPanel({
         className={`${isPage ? 'overflow-visible px-4 py-4 pb-28' : 'min-h-0 flex-1 overflow-auto px-4 py-4'}`}
       >
         {rootProjectsLoading && !primary ? (
-          <div className="text-sm text-gray-500">Reading project…</div>
+          <div className="text-sm text-gray-500">{tr("Reading project…")}</div>
         ) : (
           <div className={`${isPage ? 'mx-auto w-full max-w-none' : ''} flex flex-col gap-5`}>
             {!isPage && (
               <>
-                <Section title="Summary">
-                  <KV label="Visible" value={formatCount(totalCount)} />
-                  <KV label="On disk" value={info ? formatFileSize(info.totalSizeBytes) : '—'} />
-                  <KV label="Deadline" value={pack?.projectMeta?.deadline ? `${formatDeadline(pack.projectMeta.deadline)} · ${formatDeadlineRelative(pack.projectMeta.deadline)}` : '—'} />
+                <Section title={tr("Summary")}>
+                  <KV label={tr("Visible")} value={formatCount(totalCount)} />
+                  <KV label={tr("On disk")} value={info ? formatFileSize(info.totalSizeBytes) : '—'} />
+                  <KV label={tr("Deadline")} value={pack?.projectMeta?.deadline ? `${formatDeadline(pack.projectMeta.deadline)} · ${formatDeadlineRelative(pack.projectMeta.deadline)}` : '—'} />
                 </Section>
 
-                <Section title="Project file">
+                <Section title={tr("Project file")}>
                   <KV label="DAW" value={meta.daw ?? '—'} />
-                  <KV label="Tempo" value={meta.tempo ? `${Math.round(meta.tempo)} BPM` : '—'} />
-                  <KV label="Time sig" value={meta.timeSignature ?? '—'} />
-                  <KV label="Channels" value={meta.trackCount ? String(meta.trackCount) : '—'} />
-                  <KV label="Samples" value={meta.sampleCount ? String(meta.sampleCount) : '—'} />
+                  <KV label={tr("Tempo")} value={meta.tempo ? `${Math.round(meta.tempo)} BPM` : '—'} />
+                  <KV label={tr("Time sig")} value={meta.timeSignature ?? '—'} />
+                  <KV label={tr("Channels")} value={meta.trackCount ? String(meta.trackCount) : '—'} />
+                  <KV label={tr("Samples")} value={meta.sampleCount ? String(meta.sampleCount) : '—'} />
                   {primary && (
                     <button
                       onClick={() => revealItemInDir(primary.path).catch(() => {})}
                       className="mt-1 flex items-center gap-1 text-xs text-stack-fire hover:underline"
                     >
                       <Folder size={13} color="currentColor" variant="Linear" />
-                      Reveal primary file
+                      {tr("Reveal primary file")}
                     </button>
                   )}
                 </Section>
@@ -455,7 +456,7 @@ export function ProjectDetailsPanel({
             )}
 
             {(layoutTracks?.length ?? 0) > 0 && (
-              <Section title={`Track layout (${layoutTracks.length})`}>
+              <Section title={tr("Track layout ({0})", layoutTracks.length)}>
                 <div className="max-h-52 overflow-auto rounded border border-gray-700 bg-gray-800/40 p-2">
                   <ul className="flex flex-col gap-1">
                     {layoutTracks.map((track, i) => (
@@ -485,18 +486,18 @@ export function ProjectDetailsPanel({
               {timelineFullscreen && (
                 <div className="mb-2 flex items-center gap-2">
                   <span className="syne text-sm font-semibold text-stack-white">
-                    Timeline — {meta.title ?? folderName}
+                    {tr("Timeline —")} {meta.title ?? folderName}
                   </span>
                   <span className="mono text-[10px] text-gray-500">
-                    {lanes.length} {lanes.length === 1 ? 'track' : 'tracks'} · {clips.length}{' '}
-                    {clips.length === 1 ? 'clip' : 'clips'}
+                    {lanes.length} {lanes.length === 1 ? tr('track') : tr('tracks')} · {clips.length}{' '}
+                    {clips.length === 1 ? tr('clip') : tr('clips')}
                   </span>
                 </div>
               )}
               {arrangements.length > 1 && (
                 <div className="mb-2 flex flex-wrap items-center gap-1">
                   <span className="mono mr-1 text-[10px] uppercase tracking-widest text-gray-500">
-                    Arrangement
+                    {tr("Arrangement")}
                   </span>
                   {arrangements.map((arr, i) => {
                     const label = arr.name && arr.name.trim().length > 0 ? arr.name : `#${arr.index + 1}`;
@@ -510,7 +511,7 @@ export function ProjectDetailsPanel({
                             ? 'border-stack-fire bg-stack-fire/15 text-stack-fire'
                             : 'border-gray-700 bg-gray-900 text-gray-300 hover:border-stack-fire/60 hover:text-stack-white'
                         }`}
-                        title={`${label} · ${arr.clips.length} clip${arr.clips.length === 1 ? '' : 's'}`}
+                        title={tr("{0} · {1} clip{2}", label, arr.clips.length, arr.clips.length === 1 ? '' : 's')}
                       >
                         {label}
                       </button>
@@ -522,7 +523,7 @@ export function ProjectDetailsPanel({
                 <button
                   onClick={() => setTimelineZoom((z) => Math.max(0.15, Math.round((z - 0.1) * 100) / 100))}
                   className="rounded border border-gray-700 px-2 py-0.5 text-xs text-gray-300 hover:border-stack-fire/60 hover:text-stack-white"
-                  title="Zoom out timeline"
+                  title={tr("Zoom out timeline")}
                 >
                   -
                 </button>
@@ -530,22 +531,22 @@ export function ProjectDetailsPanel({
                 <button
                   onClick={() => setTimelineZoom((z) => Math.min(4, Math.round((z + 0.1) * 100) / 100))}
                   className="rounded border border-gray-700 px-2 py-0.5 text-xs text-gray-300 hover:border-stack-fire/60 hover:text-stack-white"
-                  title="Zoom in timeline"
+                  title={tr("Zoom in timeline")}
                 >
                   +
                 </button>
                 <button
                   onClick={() => setTimelineZoom(1)}
                   className="rounded border border-gray-700 px-2 py-0.5 text-xs text-gray-300 hover:border-stack-fire/60 hover:text-stack-white"
-                  title="Reset zoom"
+                  title={tr("Reset zoom")}
                 >
                   100%
                 </button>
                 <button
                   onClick={() => setTimelineFullscreen((f) => !f)}
                   className="ml-1 inline-flex h-6 w-6 items-center justify-center rounded border border-gray-700 text-gray-300 hover:border-stack-fire/60 hover:text-stack-white"
-                  title={timelineFullscreen ? 'Exit fullscreen (Esc)' : 'Open fullscreen timeline'}
-                  aria-label={timelineFullscreen ? 'Exit fullscreen timeline' : 'Open fullscreen timeline'}
+                  title={timelineFullscreen ? tr("Exit fullscreen (Esc)") : tr("Open fullscreen timeline")}
+                  aria-label={timelineFullscreen ? tr("Exit fullscreen timeline") : tr("Open fullscreen timeline")}
                 >
                   {timelineFullscreen ? (
                     <Maximize3 size={13} color="currentColor" variant="Linear" />
@@ -556,8 +557,7 @@ export function ProjectDetailsPanel({
               </div>
               {!hasLayoutData ? (
                 <div className="rounded-md border border-gray-700/70 bg-gray-900/40 px-3 py-2 text-xs text-gray-400">
-                  No playlist clips detected. The arrangement may be empty, or the file is from a
-                  format/version we don't parse yet.
+                  {tr("No playlist clips detected. The arrangement may be empty, or the file is from a format/version we don't parse yet.")}
                 </div>
               ) : (
                 <>
@@ -697,7 +697,7 @@ export function ProjectDetailsPanel({
                           document.body.style.userSelect = 'none';
                         }}
                         className="absolute right-0 top-0 z-30 h-full w-1.5 translate-x-1/2 cursor-col-resize transition-colors hover:bg-stack-fire/40 active:bg-stack-fire/60"
-                        title="Drag to resize track-name column"
+                        title={tr("Drag to resize track-name column")}
                       />
                     </div>
 
@@ -763,7 +763,7 @@ export function ProjectDetailsPanel({
                                   className="absolute rounded"
                                   title={
                                     block.patternName ??
-                                    (isAudio ? `Audio clip (channel ${block.channelIndex})` : 'Clip')
+                                    (isAudio ? tr("Audio clip (channel {0})", block.channelIndex) : tr("Clip"))
                                   }
                                   style={{
                                     top: `${Math.max(1, timelineRowHeight * 0.18)}px`,
@@ -800,7 +800,7 @@ export function ProjectDetailsPanel({
                         document.documentElement.style.cursor = 'row-resize';
                       }}
                       className="-mx-4 h-1 cursor-row-resize transition-colors hover:bg-stack-fire/40 active:bg-stack-fire/60"
-                      title="Drag border to resize track height"
+                      title={tr("Drag border to resize track height")}
                     >
                       <div className="border-b border-gray-700/80" />
                     </div>
@@ -819,7 +819,7 @@ export function ProjectDetailsPanel({
             {isPage ? (
               <div className="grid gap-4 lg:grid-cols-2">
                 {(patternList?.length ?? 0) > 0 && (
-                  <Section title={`Pattern bank (${patternList?.length ?? 0})`}>
+                  <Section title={tr("Pattern bank ({0})", patternList?.length ?? 0)}>
                     <div className="max-h-56 overflow-auto rounded border border-gray-700 bg-gray-800/40 p-2">
                       <div className="flex flex-wrap gap-1.5">
                         {patternList.map((pattern, i) => (
@@ -845,8 +845,8 @@ export function ProjectDetailsPanel({
                   </Section>
                 )}
 
-                {(meta.plugins?.length ?? 0) > 0 && <List title="Plugin rack" items={meta.plugins ?? []} />}
-                {(meta.channels?.length ?? 0) > 0 && <List title="Channels" items={meta.channels ?? []} />}
+                {(meta.plugins?.length ?? 0) > 0 && <List title={tr("Plugin rack")} items={meta.plugins ?? []} />}
+                {(meta.channels?.length ?? 0) > 0 && <List title={tr("Channels")} items={meta.channels ?? []} />}
                 <IndexedSamples
                   pathPrefix={pathPrefix}
                   referencedPaths={meta.samples ?? []}
@@ -856,7 +856,7 @@ export function ProjectDetailsPanel({
             ) : (
               <>
             {(patternList?.length ?? 0) > 0 && (
-              <Section title={`Pattern bank (${patternList?.length ?? 0})`}>
+              <Section title={tr("Pattern bank ({0})", patternList?.length ?? 0)}>
                 <div className="max-h-48 overflow-auto rounded border border-gray-700 bg-gray-800/40 p-2">
                   <div className="flex flex-wrap gap-1.5">
                     {patternList.map((pattern, i) => (
@@ -882,8 +882,8 @@ export function ProjectDetailsPanel({
               </Section>
             )}
 
-            {(meta.plugins?.length ?? 0) > 0 && <List title="Plugin rack" items={meta.plugins ?? []} />}
-            {(meta.channels?.length ?? 0) > 0 && <List title="Channels" items={meta.channels ?? []} />}
+            {(meta.plugins?.length ?? 0) > 0 && <List title={tr("Plugin rack")} items={meta.plugins ?? []} />}
+            {(meta.channels?.length ?? 0) > 0 && <List title={tr("Channels")} items={meta.channels ?? []} />}
             <IndexedSamples
               pathPrefix={pathPrefix}
               referencedPaths={meta.samples ?? []}
@@ -894,7 +894,7 @@ export function ProjectDetailsPanel({
 
             {isPage ? (
               <div className="grid gap-4 lg:grid-cols-2">
-                <Section title="Folder map">
+                <Section title={tr("Folder map")}>
                   {info && info.subfolders.length > 0 ? (
                     info.subfolders.map((sub) => (
                       <button
@@ -908,20 +908,20 @@ export function ProjectDetailsPanel({
                     ))
                   ) : (
                     <div className="rounded border border-gray-700 bg-gray-900 px-2 py-1.5 text-xs text-gray-500">
-                      No folders detected.
+                      {tr("No folders detected.")}
                     </div>
                   )}
                 </Section>
 
-                <Section title="Project info">
+                <Section title={tr("Project info")}>
                   <KV label="DAW" value={meta.daw ?? '—'} />
-                  <KV label="Tempo" value={meta.tempo ? `${Math.round(meta.tempo)} BPM` : '—'} />
-                  <KV label="Time sig" value={meta.timeSignature ?? '—'} />
-                  <KV label="Tracks" value={meta.trackCount ? String(meta.trackCount) : '—'} />
-                  <KV label="Samples" value={meta.sampleCount ? String(meta.sampleCount) : '—'} />
-                  <KV label="On disk" value={info ? formatFileSize(info.totalSizeBytes) : '—'} />
+                  <KV label={tr("Tempo")} value={meta.tempo ? `${Math.round(meta.tempo)} BPM` : '—'} />
+                  <KV label={tr("Time sig")} value={meta.timeSignature ?? '—'} />
+                  <KV label={tr("Tracks")} value={meta.trackCount ? String(meta.trackCount) : '—'} />
+                  <KV label={tr("Samples")} value={meta.sampleCount ? String(meta.sampleCount) : '—'} />
+                  <KV label={tr("On disk")} value={info ? formatFileSize(info.totalSizeBytes) : '—'} />
                   <KV
-                    label="Deadline"
+                    label={tr("Deadline")}
                     value={
                       pack?.projectMeta?.deadline
                         ? `${formatDeadline(pack.projectMeta.deadline)} · ${formatDeadlineRelative(pack.projectMeta.deadline)}`
@@ -934,14 +934,14 @@ export function ProjectDetailsPanel({
                       className="mt-1 flex items-center gap-1 text-xs text-stack-fire hover:underline"
                     >
                       <Folder size={13} color="currentColor" variant="Linear" />
-                      Reveal primary file
+                      {tr("Reveal primary file")}
                     </button>
                   )}
                 </Section>
               </div>
             ) : (
               info && info.subfolders.length > 0 && (
-                <Section title="Folder map">
+                <Section title={tr("Folder map")}>
                   {info.subfolders.map((sub) => (
                     <button
                       key={sub.path}
@@ -1073,8 +1073,8 @@ function IndexedSamples({
 
   if (isLoading && samples.length === 0) {
     return (
-      <Section title="Samples in project">
-        <div className="text-xs text-gray-500">Loading…</div>
+      <Section title={tr("Samples in project")}>
+        <div className="text-xs text-gray-500">{tr("Loading…")}</div>
       </Section>
     );
   }
@@ -1088,8 +1088,8 @@ function IndexedSamples({
     <Section
       title={
         referencedCount > 0
-          ? `Samples in project (${samples.length}, ${referencedCount} used)`
-          : `Samples in project (${samples.length})`
+          ? tr("Samples in project ({0}, {1} used)", samples.length, referencedCount)
+          : tr("Samples in project ({0})", samples.length)
       }
     >
       <div className={`${maxHeightClass} overflow-auto rounded border border-gray-700 bg-gray-800/40 p-2`}>
@@ -1114,8 +1114,8 @@ function IndexedSamples({
                       ? 'border-stack-fire bg-stack-fire/20 text-stack-fire'
                       : 'border-gray-700 text-gray-300 hover:border-stack-fire/60 hover:text-stack-white'
                   }`}
-                  title={isActivePlaying ? 'Stop' : 'Preview'}
-                  aria-label={isActivePlaying ? 'Stop' : 'Preview'}
+                  title={isActivePlaying ? tr("Stop") : tr("Preview")}
+                  aria-label={isActivePlaying ? tr("Stop") : tr("Preview")}
                 >
                   {isActivePlaying ? (
                     <Pause size={10} color="currentColor" variant="Bold" />
@@ -1134,9 +1134,9 @@ function IndexedSamples({
                 {used && (
                   <span
                     className="mono shrink-0 rounded border border-stack-fire/40 bg-stack-fire/10 px-1 text-[9px] uppercase tracking-widest text-stack-fire"
-                    title="Referenced by the project's FLP"
+                    title={tr("Referenced by the project's FLP")}
                   >
-                    used
+                    {tr("used")}
                   </span>
                 )}
               </li>

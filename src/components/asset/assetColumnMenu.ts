@@ -1,3 +1,4 @@
+import { tr } from '../../studio/i18n';
 /**
  * The items in the column header's right-click menu. Lifted out of
  * `AssetColumnHeader` so that file stays under the 200-line cap once the
@@ -28,16 +29,16 @@ export function buildColumnMenu(
   });
 
   return [
-    item('showWaveform', 'Waveform'),
-    item('showTimeBadge', 'Time'),
-    item('showKeyBadge', 'Key'),
+    item('showWaveform', tr("Waveform")),
+    item('showTimeBadge', tr("Time")),
+    item('showKeyBadge', tr("Key")),
     item('showBpmBadge', 'BPM'),
-    item('showFolderColumn', 'Folder'),
+    item('showFolderColumn', tr("Folder")),
     { label: '—', onSelect: () => {} },
-    item('compactList', 'Compact rows'),
+    item('compactList', tr("Compact rows")),
     { label: '—', onSelect: () => {} },
     {
-      label: 'Reset column widths',
+      label: tr("Reset column widths"),
       onSelect: resetColumnWidths,
       disabled: !hasCustomWidths(),
     },

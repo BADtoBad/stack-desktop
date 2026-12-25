@@ -1,6 +1,6 @@
+import { tr } from '../../studio/i18n';
 import { useRef } from "react";
 import { usePlayerStore } from "../../stores/playerStore";
-import { heardProgress, usePlayHistoryStore } from "../../stores/playHistoryStore";
 import { useStackDropZoneStore } from "../../stores/stackDropZoneStore";
 import { dragService } from "../../services/dragService";
 import { parentDir } from "../../utils/fileUtils";
@@ -21,15 +21,11 @@ interface NowPlayingWaveformProps {
 const DRAG_THRESHOLD_PX = 5;
 
 /**
- * The playing sample's waveform, filling the gap the bar leaves between the
+ * The playing sample's waveform, centered in the space between the
  * file name and the key/tempo readout.
  *
  * It exists for the compact list: with row waveforms turned off there is
  * nowhere else to see the shape of what is playing or where the playhead sits.
- *
- * Subscribes to the playhead itself rather than taking it as a prop, for the
- * same reason `PlayerProgress` does — it redraws 20x a second and the artwork,
- * metadata and volume controls alongside it have no reason to re-render.
  *
  * **It is also a drag source, and owns its own pointer handling to be one.**
  * The artwork and name block beside it could already be dragged into a DAW,
@@ -47,9 +43,6 @@ const DRAG_THRESHOLD_PX = 5;
  * the only thing that acts.
  */
 export function NowPlayingWaveform({ assetId }: NowPlayingWaveformProps) {
-  const progress = usePlayerStore((s) =>
-    s.duration > 0 ? Math.min(1, Math.max(0, s.currentTime / s.duration)) : 0,
-  );
   // `play()` resets the store's duration to 0 and it is only refilled once
   // playback reports one, which the backend does over IPC a tick later rather
   // than synchronously from a decoded buffer. For that window the seek below
@@ -60,17 +53,6 @@ export function NowPlayingWaveform({ assetId }: NowPlayingWaveformProps) {
     s.duration > 0 ? s.duration : (s.currentAsset?.durationMs ?? 0) / 1000,
   );
   const seekTo = usePlayerStore((s) => s.seekTo);
-
-  // Once a sample ends the live playhead is gone — `stop()` zeroes it — so
-  // the fill falls back to how far through this sample the session got. It
-  // reads as history, not as a resume point: play starts from the top.
-  const isPlaying = usePlayerStore((s) => s.isPlaying);
-  // Subscribing to the counter is the whole point of this line: the fraction
-  // itself lives in a Map that React does not watch, so without it a freshly
-  // committed mark would not repaint until something else re-rendered us.
-  usePlayHistoryStore((s) => s.epoch);
-  const heard = heardProgress(assetId);
-  const shown = progress > 0 ? progress : isPlaying ? 0 : heard;
 
   // Where the press landed, and whether it has become a drag. A ref rather
   // than state: nothing here should repaint the canvas mid-gesture.
@@ -121,16 +103,16 @@ export function NowPlayingWaveform({ assetId }: NowPlayingWaveformProps) {
 
   return (
     <div
-      className="min-w-0 flex-1 cursor-grab active:cursor-grabbing"
+      className="min-w-0 max-w-[360px] flex-1 cursor-grab active:cursor-grabbing"
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerCancel={() => {
         gesture.current = null;
       }}
-      title="Click to seek · drag into your DAW"
+      title={tr("Click to seek · drag into your DAW")}
     >
-      <WaveformViewer assetId={assetId} progress={shown} height={34} />
+      <WaveformViewer assetId={assetId} height={26} />
     </div>
   );
 }

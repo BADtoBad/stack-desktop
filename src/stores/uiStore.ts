@@ -19,7 +19,7 @@ const SHOW_PROJECTS_NAV_KEY = 'stack:showProjectsNav';
 const SHOW_SPLICE_NAV_KEY = 'stack:showSpliceNav';
 const MIN_WIDTH = 180;
 const MAX_WIDTH = 480;
-const DEFAULT_WIDTH = 240;
+export const DEFAULT_WIDTH = 240;
 const MIN_EDITOR_HEIGHT = 0;
 const MAX_EDITOR_HEIGHT = 720;
 const DEFAULT_EDITOR_HEIGHT = 280;
@@ -118,7 +118,7 @@ export const useUiStore = create<UiStore>((set) => ({
   showProjectsNav: loadNavVisibility(SHOW_PROJECTS_NAV_KEY, false),
   // Defaulted on: the section is self-explanatory when empty (it says whether a
   // Splice library was found) and costs nothing when the user has no Splice.
-  showSpliceNav: loadNavVisibility(SHOW_SPLICE_NAV_KEY, true),
+  showSpliceNav: loadNavVisibility(SHOW_SPLICE_NAV_KEY, false),
   setActivePage: (activePage, packId) =>
     set({ activePage, activePackId: packId ?? null }),
   setFavoriteStackId: (favoriteStackId) => set({ favoriteStackId }),

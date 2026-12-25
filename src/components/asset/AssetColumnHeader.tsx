@@ -1,3 +1,4 @@
+import { tr } from '../../studio/i18n';
 /**
  * Sticky column header that mirrors AssetRow's layout. Per-type column sets
  * (samples/midi keep waveform/time/key/bpm; presets show only Plugin; projects
@@ -8,6 +9,8 @@
  * header cells and write CSS custom properties that the rows read, so a drag
  * never touches a row's props. See `utils/columnWidths.ts`.
  */
+import './assetColumns.css';
+import { coverSize } from './rowMetrics';
 import { useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useSelectionStore } from '../../stores/selectionStore';
@@ -20,8 +23,8 @@ import { cellWidthStyle, nameCellStyle } from '../../utils/columnWidths';
 
 export type AssetViewType = 'sample' | 'midi' | 'preset' | 'project' | 'favorites';
 
-const LABEL_CLS = 'text-xs font-medium uppercase tracking-widest text-gray-500';
-const MONO_CLS = 'mono text-xs font-medium uppercase tracking-widest text-gray-500';
+const LABEL_CLS = 'text-xs font-medium uppercase tracking-normal text-gray-400';
+const MONO_CLS = 'mono text-xs font-medium uppercase tracking-normal text-gray-400';
 
 export function AssetColumnHeader({
   viewType = 'sample',
@@ -42,6 +45,7 @@ export function AssetColumnHeader({
   showFolderColumn?: boolean;
   compact?: boolean;
 }) {
+  const hasPreview = showWaveform && viewType !== 'preset' && viewType !== 'project';
   const { selectedIds, setSelection, clearSelection } = useSelectionStore(
     useShallow((s) => ({
       selectedIds: s.selectedIds,
@@ -71,76 +75,75 @@ export function AssetColumnHeader({
       // view is covered before deciding a row is on screen — without it, a
       // row scrolled "to the top" lands underneath this bar.
       data-sticky-overlay=""
-      // The handles measure the band through this attribute to work out how
-      // much room the waveform can still give up.
+      // The handles use this band to calculate available space at drag start.
       data-column-header=""
-      className="sticky top-0 z-10 flex shrink-0 items-center border-b border-gray-700 bg-gray-900 px-2 sm:px-3"
-      style={{ height: 32 }}
+      data-preview-band={hasPreview ? (showKeyBadge || showBpmBadge ? 'music' : 'standard') : undefined}
+      className="sticky top-0 z-10 flex shrink-0 items-center border-b border-gray-700 bg-stack-black px-2 sm:px-3"
+      style={{ height: 28 }}
       onContextMenu={(e) => {
         e.preventDefault();
         setMenu({ x: e.clientX, y: e.clientY });
       }}
-      title="Drag an edge to resize, right-click to choose columns"
+      title={tr("拖动列边缘调整宽度，右键选择要显示的列")}
     >
       {/* ── CHECKBOX: select-all ── */}
       <div
-        className="mr-1 flex w-7 shrink-0 items-center justify-center sm:mr-2 sm:w-10"
+        className="mr-1 flex w-7 shrink-0 items-center justify-center sm:mr-2 sm:w-7"
       >
         <Checkbox
           checked={allSelected}
           indeterminate={someSelected}
           onChange={handleSelectAll}
-          aria-label={allSelected ? 'Deselect all on page' : 'Select all on page'}
+          aria-label={allSelected ? tr("Deselect all on page") : tr("Select all on page")}
         />
       </div>
 
       {/* ── LEFT: Filename ── */}
       <div
         className="relative flex min-w-[120px] items-center sm:min-w-[200px]"
+        data-column-name=""
         style={nameCellStyle}
       >
         {/* Spacer for artwork + play + gaps — must track AssetRow's geometry */}
-        <div style={{ width: compact ? 28 + 24 + 20 : 42 + 32 + 20 }} className="shrink-0" />
-        <span className={LABEL_CLS}>Filename</span>
+        <div style={{ width: coverSize(compact) + 28 + 16 }} className="shrink-0" />
+        <span className={LABEL_CLS}>{tr("文件名")}</span>
         <ColumnResizeHandle col="name" />
       </div>
 
       {/* ── CENTRE: type-specific columns ── */}
       <div
-        // The centre absorbs whatever Filename takes, so this is where the
-        // handle looks for the room left to give.
         data-column-absorb=""
-        className="flex min-w-0 flex-[1.15] items-center justify-center gap-1 px-1 max-sm:flex-none sm:gap-3 sm:px-4"
+        className="flex min-w-0 flex-[0.92] items-center justify-center gap-1 px-1 max-sm:flex-none sm:gap-3 sm:px-4"
       >
         {(viewType === 'sample' || viewType === 'midi' || viewType === 'favorites') && (
           <>
             {showWaveform && (
               <div
                 data-column-wave=""
-                className="hidden lg:flex flex-1 min-w-0 overflow-hidden items-center justify-center"
+                className="flex-1 min-w-0 overflow-hidden items-center justify-center"
               >
                 <span className={LABEL_CLS}>
-                  {viewType === 'midi' ? 'MIDI' : viewType === 'favorites' ? 'Preview' : 'Waveform'}
+                  {viewType === 'midi' ? 'MIDI' : viewType === 'favorites' ? tr("预览") : tr("波形")}
                 </span>
               </div>
             )}
             {showTimeBadge && (
               <div
                 className="relative hidden shrink-0 text-right sm:block"
-                style={cellWidthStyle('time')}
+                data-column-time="" style={cellWidthStyle('time')}
               >
-                <span className={MONO_CLS}>Time</span>
+                <span className={MONO_CLS}>{tr("Time")}</span>
                 <ColumnResizeHandle col="time" />
               </div>
             )}
             {showKeyBadge && (
-              <div className="relative shrink-0 text-center" style={cellWidthStyle('key')}>
-                <span className={MONO_CLS}>Key</span>
+              <div className="relative shrink-0 text-center" data-column-key="" style={cellWidthStyle('key')}>
+                <span className={MONO_CLS}>{tr("Key")}</span>
                 <ColumnResizeHandle col="key" />
               </div>
             )}
             {showBpmBadge && (
-              <div className="relative shrink-0 text-center" style={cellWidthStyle('bpm')}>
+              <div className="relative shrink-0 text-center" data-column-bpm="" style={cellWidthStyle('bpm')}>
                 <span className={MONO_CLS}>BPM</span>
                 <ColumnResizeHandle col="bpm" />
               </div>
@@ -150,7 +153,7 @@ export function AssetColumnHeader({
 
         {viewType === 'preset' && (
           <div className="flex flex-1 items-center justify-end pr-2">
-            <span className={LABEL_CLS}>Plugin</span>
+            <span className={LABEL_CLS}>{tr("Plugin")}</span>
           </div>
         )}
 
@@ -160,7 +163,7 @@ export function AssetColumnHeader({
               <span className={LABEL_CLS}>DAW</span>
             </div>
             <div className="relative shrink-0 text-right" style={cellWidthStyle('date')}>
-              <span className={MONO_CLS}>Date</span>
+              <span className={MONO_CLS}>{tr("Date")}</span>
               <ColumnResizeHandle col="date" />
             </div>
           </>
@@ -169,14 +172,20 @@ export function AssetColumnHeader({
 
       {/* ── FOLDER: optional path column ── */}
       {showFolderColumn && (
-        <div className="relative hidden shrink-0 xl:block" style={cellWidthStyle('folder')}>
-          <span className={LABEL_CLS}>Folder</span>
+        <div className="relative hidden shrink-0 pl-3 xl:block" data-column-folder="" style={cellWidthStyle('folder')}>
+          <span className={LABEL_CLS}>{tr("所在文件夹")}</span>
           <ColumnResizeHandle col="folder" />
         </div>
       )}
 
+      {hasPreview && (
+        <div data-column-spec="" className="hidden text-xs font-medium text-gray-400">
+          {tr("文件规格")}
+        </div>
+      )}
+
       {/* ── RIGHT: spacer for fav + more ── */}
-      <div className="min-w-[44px] shrink-0 sm:min-w-[50px]" />
+      <div data-column-actions="" className="min-w-[44px] shrink-0 sm:min-w-[94px]" />
 
       {menu && settings && (
         <ContextMenu

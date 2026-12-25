@@ -1,3 +1,4 @@
+import { tr } from '../../studio/i18n';
 import { useEffect, useRef, useState } from 'react';
 import {
   usePackDescription,
@@ -11,7 +12,7 @@ interface Props {
 
 export function PackDescription({
   packRoot,
-  placeholder = 'Add a description for this pack…',
+  placeholder = tr("Add a description for this pack…"),
 }: Props) {
   const { data: remote = '' } = usePackDescription(packRoot);
   const save = useSetPackDescription(packRoot);

@@ -1,3 +1,4 @@
+import { tr } from '../studio/i18n';
 import { useEffect, useRef, useState } from 'react';
 import { AssetGrid } from '../components/asset/AssetGrid';
 import { BrowserToolbar } from '../components/browser/BrowserToolbar';
@@ -59,16 +60,16 @@ export function PresetsPage() {
         showKeyFilter={false}
         showBpmFilter={false}
         showLoopTypeFilter={false}
-        searchPlaceholder="Search presets, synths, categories…"
+        searchPlaceholder={tr("Search presets, synths, categories…")}
       />
       <div ref={scrollRef} className="min-h-0 flex-1 overflow-auto">
         {isLoading && assets.length === 0 ? (
           <div className="flex h-full items-center justify-center text-gray-500">
-            Loading...
+            {tr("Loading...")}
           </div>
         ) : assets.length === 0 ? (
           <div className="flex h-full items-center justify-center text-gray-500">
-            No presets indexed.
+            {tr("No presets indexed.")}
           </div>
         ) : (
           <AssetGrid

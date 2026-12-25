@@ -1,3 +1,5 @@
+import { metadataLabel } from '../../studio/metadataLabels';
+import { tr } from '../../studio/i18n';
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import { useEffect } from "react";
 import { useAsset, useSimilar } from "../../hooks/useAssets";
@@ -45,16 +47,16 @@ export function AssetDetailPanel() {
     // below `md` the panel becomes a full-screen sheet over the app instead.
     <aside
       className="flex flex-col border-l border-gray-700/60 bg-stack-black max-md:fixed max-md:inset-0 max-md:z-40 max-md:w-full max-md:border-l-0 md:w-[340px] md:shrink-0"
-      aria-label="Asset details"
+      aria-label={tr("Asset details")}
     >
       <header className="flex items-center justify-between border-b border-gray-700/60 px-4 py-3">
         <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-400">
-          Details
+          {tr("Details")}
         </h2>
         <button
           onClick={closeDetail}
           className="-mr-2 flex h-10 w-10 items-center justify-center rounded text-gray-500 hover:bg-gray-800 hover:text-stack-white md:mr-0 md:h-auto md:w-auto md:p-1"
-          aria-label="Close details"
+          aria-label={tr("Close details")}
         >
           <CloseCircle size={18} variant="Linear" color="currentColor" />
         </button>
@@ -62,7 +64,7 @@ export function AssetDetailPanel() {
 
       <div className="flex-1 overflow-y-auto px-4 py-4">
         {!asset ? (
-          <div className="text-sm text-gray-500">Loading…</div>
+          <div className="text-sm text-gray-500">{tr("Loading…")}</div>
         ) : (
           <DetailBody asset={asset} />
         )}
@@ -110,28 +112,28 @@ function DetailBody({ asset }: { asset: Asset }) {
           className="flex items-center justify-center gap-2 rounded-md border border-stack-fire/40 bg-stack-fire/10 px-3 py-2 text-sm font-semibold text-stack-fire hover:bg-stack-fire/20"
         >
           <Edit2 size={15} color="currentColor" variant="Linear" />
-          Open in editor
+          {tr("Open in editor")}
         </button>
       )}
 
-      <Section title="Overview">
+      <Section title={tr("Overview")}>
         <Row
           label="BPM"
           value={asset.bpm != null ? formatBpm(asset.bpm) : "—"}
         />
         <Row
-          label="Key"
+          label={tr("Key")}
           value={asset.keyNote ? formatKey(asset.keyNote, asset.keyScale) : "—"}
         />
-        <Row label="Duration" value={formatDuration(asset.durationMs)} />
-        <Row label="Instrument" value={asset.instrument ?? "—"} />
-        <Row label="Subtype" value={asset.subtype ?? "—"} />
+        <Row label={tr("Duration")} value={formatDuration(asset.durationMs)} />
+        <Row label={tr("Instrument")} value={asset.instrument || "—"} />
+        <Row label={tr("Subtype")} value={asset.subtype || "—"} />
       </Section>
 
       {asset.type === "sample" && (
-        <Section title="Audio">
+        <Section title={tr("Audio")}>
           <Row
-            label="Sample rate"
+            label={tr("Sample rate")}
             value={
               asset.sampleRate
                 ? `${(asset.sampleRate / 1000).toFixed(1)} kHz`
@@ -139,27 +141,27 @@ function DetailBody({ asset }: { asset: Asset }) {
             }
           />
           <Row
-            label="Channels"
+            label={tr("Channels")}
             value={
               asset.channels === 1
-                ? "Mono"
+                ? tr("Mono")
                 : asset.channels === 2
-                  ? "Stereo"
+                  ? tr("Stereo")
                   : asset.channels
                     ? String(asset.channels)
                     : "—"
             }
           />
           <Row
-            label="Bit depth"
+            label={tr("Bit depth")}
             value={
               (asset.meta as SampleMeta)?.bitDepth
                 ? `${(asset.meta as SampleMeta).bitDepth}-bit`
                 : "—"
             }
           />
-          <Row label="BPM source" value={asset.bpmSource ?? "—"} />
-          <Row label="Key source" value={asset.keySource ?? "—"} />
+          <Row label={tr("BPM source")} value={asset.bpmSource ? metadataLabel(asset.bpmSource) : "—"} />
+          <Row label={tr("Key source")} value={asset.keySource ? metadataLabel(asset.keySource) : "—"} />
         </Section>
       )}
 
@@ -170,21 +172,21 @@ function DetailBody({ asset }: { asset: Asset }) {
 
       <SimilarSoundsSection asset={asset} />
 
-      <Section title="Library">
-        <Row label="Pack" value={asset.packName ?? "—"} />
-        <Row label="Favorite" value={asset.isFavorite ? "Yes" : "No"} />
-        <Row label="Play count" value={String(asset.playCount)} />
+      <Section title={tr("Library")}>
+        <Row label={tr("Pack")} value={asset.packName ?? "—"} />
+        <Row label={tr("Favorite")} value={asset.isFavorite ? tr("Yes") : tr("No")} />
+        <Row label={tr("Play count")} value={String(asset.playCount)} />
         <Row
-          label="Rating"
+          label={tr("Rating")}
           value={asset.rating != null ? `${asset.rating}/5` : "—"}
         />
         <Row
-          label="Tags"
+          label={tr("Tags")}
           value={asset.userTags.length ? asset.userTags.join(", ") : "—"}
         />
       </Section>
 
-      <Section title="File">
+      <Section title={tr("File")}>
         <div
           className="break-all font-[DM_Mono] text-xs text-gray-400"
           title={asset.path}
@@ -197,7 +199,7 @@ function DetailBody({ asset }: { asset: Asset }) {
             className="flex items-center gap-1.5 rounded-md border border-gray-700 px-2.5 py-1.5 text-xs text-gray-300 hover:border-stack-fire hover:text-stack-white"
           >
             <FolderOpen size={14} color="currentColor" variant="Linear" />
-            Reveal
+            {tr("Reveal")}
           </button>
           <button
             onClick={() =>
@@ -206,7 +208,7 @@ function DetailBody({ asset }: { asset: Asset }) {
             className="flex items-center gap-1.5 rounded-md border border-gray-700 px-2.5 py-1.5 text-xs text-gray-300 hover:border-stack-fire hover:text-stack-white"
           >
             <Copy size={14} color="currentColor" variant="Linear" />
-            Copy path
+            {tr("Copy path")}
           </button>
         </div>
       </Section>
@@ -218,17 +220,17 @@ function MidiSection({ meta }: { meta: MidiMeta | undefined }) {
   if (!meta) return null;
   return (
     <Section title="MIDI">
-      <Row label="Time signature" value={meta.timeSignature ?? "—"} />
+      <Row label={tr("Time signature")} value={meta.timeSignature ?? "—"} />
       <Row
-        label="Bars"
+        label={tr("Bars")}
         value={meta.barCount != null ? String(meta.barCount) : "—"}
       />
       <Row
-        label="Notes"
+        label={tr("Notes")}
         value={meta.noteCount != null ? String(meta.noteCount) : "—"}
       />
       <Row
-        label="Tracks"
+        label={tr("Tracks")}
         value={meta.tracks != null ? String(meta.tracks) : "—"}
       />
     </Section>
@@ -238,11 +240,11 @@ function MidiSection({ meta }: { meta: MidiMeta | undefined }) {
 function PresetSection({ meta }: { meta: PresetMeta | undefined }) {
   if (!meta) return null;
   return (
-    <Section title="Preset">
-      <Row label="Synth" value={meta.synth ?? "—"} />
-      <Row label="Category" value={meta.category ?? "—"} />
+    <Section title={tr("Preset")}>
+      <Row label={tr("Synth")} value={meta.synth ?? "—"} />
+      <Row label={tr("Category")} value={meta.category ?? "—"} />
       <Row
-        label="Tags"
+        label={tr("Tags")}
         value={meta.tags?.length ? meta.tags.join(", ") : "—"}
       />
     </Section>
@@ -293,14 +295,13 @@ function SimilarSoundsSection({ asset }: { asset: Asset }) {
     <section className="flex flex-col gap-2">
       <h3 className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500">
         <MusicFilter size={13} variant="Linear" color="currentColor" />
-        Similar Sounds
+        {tr("Similar Sounds")}
       </h3>
       {isLoading ? (
-        <div className="text-xs text-gray-600">Searching…</div>
+        <div className="text-xs text-gray-600">{tr("Searching…")}</div>
       ) : !similar || similar.length === 0 ? (
         <div className="text-xs text-gray-600">
-          No close matches. Try indexing more samples with shared
-          key/BPM/instrument.
+          {tr("No close matches. Try indexing more samples with shared key/BPM/instrument.")}
         </div>
       ) : (
         <div className="flex flex-col divide-y divide-gray-800/60 overflow-hidden rounded-md border border-gray-800/60">
@@ -365,7 +366,7 @@ function SimilarRow({ asset }: { asset: Asset }) {
   return (
     <div
       className={`flex items-center gap-2 px-2 py-1.5 text-xs transition-colors ${
-        isActive ? "bg-stack-fire/10" : "hover:bg-gray-800/60"
+        isActivePlaying ? "bg-stack-fire/10" : "hover:bg-gray-800/60"
       }`}
     >
       <button
@@ -378,7 +379,7 @@ function SimilarRow({ asset }: { asset: Asset }) {
               : "text-gray-400 hover:text-stack-white"
             : "text-gray-700"
         }`}
-        aria-label={isActivePlaying ? "Pause" : "Play"}
+        aria-label={isActivePlaying ? tr("Pause") : tr("Play")}
       >
         {isActivePlaying ? (
           <Stop size={12} variant="Linear" color="currentColor" />
@@ -390,7 +391,7 @@ function SimilarRow({ asset }: { asset: Asset }) {
       <button
         onClick={drillIn}
         className={`min-w-0 flex-1 truncate text-left hover:underline ${
-          isActive ? "text-stack-fire" : "text-stack-white"
+          isActivePlaying ? "text-stack-fire" : "text-stack-white"
         }`}
         title={asset.filename}
       >
@@ -411,7 +412,7 @@ function SimilarRow({ asset }: { asset: Asset }) {
             ? "text-stack-fire"
             : "text-gray-600 hover:text-stack-white"
         }`}
-        aria-label={asset.isFavorite ? "Unfavorite" : "Favorite"}
+        aria-label={asset.isFavorite ? tr("Unfavorite") : tr("Favorite")}
       >
         {asset.isFavorite ? (
           <HeartAdd size={12} variant="Bulk" color="currentColor" />

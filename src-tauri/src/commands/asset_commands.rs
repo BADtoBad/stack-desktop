@@ -136,7 +136,10 @@ pub async fn get_waveform(
                     .await
                     .ok()
                     .and_then(|r| r.ok())
-                    .unwrap_or(1);
+                    .unwrap_or(0);
+                if marked == 0 {
+                    return Ok(vec![]);
+                }
                 let _ = app.emit(
                     "stack://asset-missing",
                     serde_json::json!({ "id": id, "path": path_str, "count": marked }),

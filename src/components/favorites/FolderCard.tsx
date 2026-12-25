@@ -1,3 +1,4 @@
+import { tr } from '../../studio/i18n';
 import { useEffect, useRef, useState } from 'react';
 import type { Stack } from '../../types';
 import { FolderIcon } from '../ui/FolderIcon';
@@ -30,10 +31,10 @@ export function FolderCard({ stack, isActive, onOpen }: FolderCardProps) {
   }, [stack.id, registerZone, unregisterZone]);
 
   const menuItems: ContextMenuItem[] = [
-    { label: 'Folder settings…', onSelect: () => setShowSettings(true) },
+    { label: tr("Folder settings…"), onSelect: () => setShowSettings(true) },
     { label: '—', disabled: true, onSelect: () => {} },
     {
-      label: 'Delete folder',
+      label: tr("Delete folder"),
       danger: true,
       onSelect: () => deleteStack.mutate(stack.id),
     },

@@ -1,3 +1,5 @@
+import { tr } from '../studio/i18n';
+import { useSearch } from '../hooks/useSearch';
 import { useMemo, useState } from 'react';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
@@ -11,7 +13,7 @@ import type { PluginEntry } from '../types';
 type FilterMode = 'all' | 'vst' | 'vst3' | 'au' | 'clap' | 'aax' | 'vsti';
 
 const BUTTONS: Array<{ id: FilterMode; label: string }> = [
-  { id: 'all', label: 'All' },
+  { id: 'all', get label() { return tr("All"); } },
   { id: 'vst', label: 'VST' },
   { id: 'vst3', label: 'VST3' },
   { id: 'au', label: 'AU' },
@@ -25,7 +27,7 @@ export function PluginsPage() {
   // in Settings and only read here.
   const [customPaths] = useState<string[]>(loadCustomPluginPaths);
   const [mode, setMode] = useState<FilterMode>('all');
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useSearch();
   const [deleteTarget, setDeleteTarget] = useState<PluginEntry | null>(null);
 
   const { data: plugins = [], isLoading, isFetching, refetch } = usePluginScan(customPaths);
@@ -49,11 +51,11 @@ export function PluginsPage() {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex h-14 shrink-0 items-center border-b border-gray-700 px-6">
-        <h2 className="text-lg font-bold text-stack-white">Plugins</h2>
+        <h2 className="text-lg font-bold text-stack-white">{tr("Plugins")}</h2>
         <div className="mono ml-auto mr-4 text-xs text-gray-400">
           {search || mode !== 'all'
-            ? `${filtered.length.toLocaleString()} of ${plugins.length.toLocaleString()} plugins`
-            : `${plugins.length.toLocaleString()} ${plugins.length === 1 ? 'plugin' : 'plugins'}`}
+            ? tr("{0} of {1} plugins", filtered.length.toLocaleString(), plugins.length.toLocaleString())
+            : `${plugins.length.toLocaleString()} ${plugins.length === 1 ? tr('plugin') : tr('plugins')}`}
         </div>
         <Button
           variant="secondary"
@@ -62,7 +64,7 @@ export function PluginsPage() {
           onClick={() => refetch()}
           disabled={isFetching}
         >
-          Rescan
+          {tr("Rescan")}
         </Button>
       </div>
 
@@ -70,7 +72,7 @@ export function PluginsPage() {
         <div className="flex flex-wrap items-center gap-2.5">
           <Input
             className="w-72"
-            placeholder="Search plugins…"
+            placeholder={tr("Search plugins…")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             leading={
@@ -78,7 +80,7 @@ export function PluginsPage() {
             }
             trailing={
               search ? (
-                <button onClick={() => setSearch('')} aria-label="Clear search">
+                <button onClick={() => setSearch('')} aria-label={tr("Clear search")}>
                   <CloseCircle size={15} color="var(--color-text-muted)" variant="Linear" />
                 </button>
               ) : null
@@ -109,21 +111,21 @@ export function PluginsPage() {
       <div className="min-h-0 flex-1 overflow-auto">
         {isLoading ? (
           <div className="flex h-full items-center justify-center text-gray-500">
-            Scanning plugins...
+            {tr("Scanning plugins...")}
           </div>
         ) : filtered.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center gap-2 text-center text-gray-500">
             <div className="text-lg font-semibold text-gray-400">
-              {search ? 'No plugins match your search' : 'No plugins found'}
+              {search ? tr("No plugins match your search") : tr("No plugins found")}
             </div>
             <div className="text-sm">
               {search ? (
-                'Try a different name, vendor, or path.'
+                tr("Try a different name, vendor, or path.")
               ) : (
                 <>
-                  Plugins installed in the standard system locations appear here automatically.
+                  {tr("Plugins installed in the standard system locations appear here automatically.")}
                   <br />
-                  Extra folders can be added in Settings.
+                  {tr("Extra folders can be added in Settings.")}
                 </>
               )}
             </div>

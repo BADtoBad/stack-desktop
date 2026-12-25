@@ -1,3 +1,4 @@
+import { setLanguage, tr, useLanguage } from '../studio/i18n';
 import { useEffect, useState } from 'react';
 import { getVersion } from '@tauri-apps/api/app';
 import { appDataDir, join } from '@tauri-apps/api/path';
@@ -89,7 +90,7 @@ function VolumeSlider({ value, onChange }: { value: number; onChange: (v: number
 /** Watched folders are listed flat, so the non-default kinds say what they are. */
 function FolderKindBadge({ kind }: { kind: WatchedFolder['kind'] }) {
   if (kind !== 'splice' && kind !== 'project') return null;
-  const label = kind === 'splice' ? 'Splice' : 'Project';
+  const label = kind === 'splice' ? 'Splice' : tr("Project");
   const tone =
     kind === 'splice'
       ? 'border-stack-fire/50 bg-stack-fire/10 text-stack-fire'
@@ -153,8 +154,8 @@ function FolderInfoRow({ folder, onRemove }: { folder: WatchedFolder; onRemove: 
         {/* Hover-revealed on pointer devices, always visible on touch. */}
         <button
           onClick={() => setConfirming(true)}
-          title="Remove folder"
-          aria-label={`Remove ${name}`}
+          title={tr("Remove folder")}
+          aria-label={tr("Remove {0}", name)}
           className="shrink-0 rounded p-1 text-gray-500 opacity-100 transition-colors hover:bg-red-500/10 hover:text-red-400 md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100"
         >
           <Trash size={14} variant="Linear" color="currentColor" />
@@ -167,26 +168,26 @@ function FolderInfoRow({ folder, onRemove }: { folder: WatchedFolder; onRemove: 
 
       {confirming ? (
         <div className="flex items-center gap-2">
-          <span className="flex-1 text-[11px] text-gray-400">Remove from Stack?</span>
+          <span className="flex-1 text-[11px] text-gray-400">{tr("Remove from Stack?")}</span>
           <button
             onClick={onRemove}
             className="rounded border border-red-500/40 px-2 py-0.5 text-[11px] text-red-300 transition-colors hover:bg-red-500/10"
           >
-            Remove
+            {tr("Remove")}
           </button>
           <button
             onClick={() => setConfirming(false)}
             className="rounded px-2 py-0.5 text-[11px] text-gray-400 transition-colors hover:text-stack-white"
           >
-            Cancel
+            {tr("Cancel")}
           </button>
         </div>
       ) : (
         <p className="mono text-[11px] text-gray-400">
           {isLoading
-            ? 'Reading…'
+            ? tr("Reading…")
             : info
-              ? `${formatBytes(info.totalSizeBytes)} · ${info.fileCount.toLocaleString()} files · ${info.assetCount.toLocaleString()} indexed`
+              ? tr("{0} · {1} files · {2} indexed", formatBytes(info.totalSizeBytes), info.fileCount.toLocaleString(), info.assetCount.toLocaleString())
               : '—'}
         </p>
       )}
@@ -285,36 +286,36 @@ function AudioDiagnostics() {
   // from latency figures, which is the whole reason playback moved.
   const rows: Array<[string, string]> = snap.backend
     ? [
-        ['Engine', 'backend (Rust)'],
-        ['Output device', snap.outputDevice ?? 'none'],
-        ['Sample rate', snap.sampleRate ? `${snap.sampleRate} Hz` : '—'],
-        ['Volume', snap.volume.toFixed(2)],
-        ['Playing', snap.currentPath ? 'yes' : 'no'],
+        [tr("Engine"), tr('backend (Rust)')],
+        [tr("Output device"), snap.outputDevice ?? tr('none')],
+        [tr("Sample rate"), snap.sampleRate ? `${snap.sampleRate} Hz` : '—'],
+        [tr("Volume"), snap.volume.toFixed(2)],
+        [tr("Playing"), snap.currentPath ? tr('Yes') : tr('No')],
       ]
     : [
-    ['Context', snap.ctxExists ? snap.ctxState : 'not created'],
-    ['Sample rate', snap.sampleRate ? `${snap.sampleRate} Hz` : '—'],
-    ['Output gain', snap.gainValue != null ? snap.gainValue.toFixed(2) : '—'],
-    ['Volume', snap.volume.toFixed(2)],
-    ['Output latency', snap.outputLatency != null ? `${(snap.outputLatency * 1000).toFixed(1)} ms` : '—'],
-    ['User gesture active', snap.userActivationActive === null ? 'unknown' : String(snap.userActivationActive)],
-    ['Decoded in cache', `${snap.cacheSize} (${(snap.cacheBytes / 1e6).toFixed(0)} MB)`],
+    [tr("Context"), snap.ctxExists ? tr(snap.ctxState) : tr("not created")],
+    [tr("Sample rate"), snap.sampleRate ? `${snap.sampleRate} Hz` : '—'],
+    [tr("Output gain"), snap.gainValue != null ? snap.gainValue.toFixed(2) : '—'],
+    [tr("Volume"), snap.volume.toFixed(2)],
+    [tr("Output latency"), snap.outputLatency != null ? `${(snap.outputLatency * 1000).toFixed(1)} ms` : '—'],
+    [tr("User gesture active"), snap.userActivationActive === null ? tr('Unknown') : tr(snap.userActivationActive ? 'Yes' : 'No')],
+    [tr("Decoded in cache"), `${snap.cacheSize} (${(snap.cacheBytes / 1e6).toFixed(0)} MB)`],
     // The one number that says whether the context is alive rather than
     // merely claiming to be: a clock that has not moved is a dead output,
     // whatever the state above reads.
-    ['Clock last moved', snap.clockAgeMs == null ? 'not yet' : `${snap.clockAgeMs} ms ago`],
+    [tr("Clock last moved"), snap.clockAgeMs == null ? tr("not yet") : tr("{0} ms ago", snap.clockAgeMs)],
     // The clock says the graph is rendering. These two say whether the render
     // is reaching a device — the question four releases of recovery work had
     // no way to ask, and the one the silent-after-refocus report turns on.
-    ['Output level', snap.outputPeak == null ? '—' : snap.outputPeak.toFixed(4)],
-    ['Output device', snap.outputDevice ?? 'not confirmed'],
-    ['Recovering', snap.recovering ? 'yes' : 'no'],
+    [tr("Output level"), snap.outputPeak == null ? '—' : snap.outputPeak.toFixed(4)],
+    [tr("Output device"), snap.outputDevice ?? tr("not confirmed")],
+    [tr("Recovering"), snap.recovering ? tr('Yes') : tr('No')],
       ];
 
   return (
     <SettingSection
-      title="Audio diagnostics"
-      description="Copy log carries the last few hundred audio events, including what happened before a silence. Clear log empties the record first, so a fault you are about to reproduce is all that is in it. Show log file opens the record Stack writes itself, which also holds what the audio device reported."
+      title={tr("Audio diagnostics")}
+      description={tr("Copy log carries the last few hundred audio events, including what happened before a silence. Clear log empties the record first, so a fault you are about to reproduce is all that is in it. Show log file opens the record Stack writes itself, which also holds what the audio device reported.")}
     >
       <div className="rounded-md border border-gray-700 bg-gray-800 p-4">
         <div className="grid grid-cols-2 gap-x-6 gap-y-1.5">
@@ -326,23 +327,23 @@ function AudioDiagnostics() {
           ))}
         </div>
         <div className="mt-4 flex items-center gap-2">
-          <Button variant="primary" size="sm" onClick={runTone}>Test tone</Button>
+          <Button variant="primary" size="sm" onClick={runTone}>{tr("Test tone")}</Button>
           <Button variant="secondary" size="sm" onClick={copyLog}>
-            {copied ? 'Copied' : 'Copy log'}
+            {copied ? tr("Copied") : tr("Copy log")}
           </Button>
           <Button variant="secondary" size="sm" onClick={clearLog}>
-            {cleared ? 'Cleared' : 'Clear log'}
+            {cleared ? tr("Cleared") : tr("Clear log")}
           </Button>
           {isTauri && (
-            <Button variant="secondary" size="sm" onClick={showLogFile}>Show log file</Button>
+            <Button variant="secondary" size="sm" onClick={showLogFile}>{tr("Show log file")}</Button>
           )}
-          <Button variant="secondary" size="sm" onClick={refresh}>Refresh</Button>
+          <Button variant="secondary" size="sm" onClick={refresh}>{tr("Refresh")}</Button>
           {toneResult && <span className="mono text-xs text-gray-400">{toneResult}</span>}
         </div>
       </div>
       <SettingRow
-        label="Verbose audio logging"
-        description="Print detailed playback traces to the developer console (for support). Reload after enabling."
+        label={tr("Verbose audio logging")}
+        description={tr("Print detailed playback traces to the developer console (for support). Reload after enabling.")}
       >
         <Toggle checked={verbose} onChange={toggleVerbose} />
       </SettingRow>
@@ -376,6 +377,27 @@ const DEFAULT_SETTINGS: Settings = {
   webAccessLan: false,
   webAccessPort: 9870,
 };
+
+function InterfaceLanguage() {
+  const current = useLanguage();
+  const label = tr('界面语言');
+  return (
+    <SettingRow label={label} description={tr('保留原文')}>
+      <div role="group" aria-label={label} data-interface-language=""
+        className="inline-flex items-center rounded-lg border border-gray-700 bg-gray-800 p-0.5">
+        {(['zh', 'en'] as const).map((lang) => (
+          <button type="button" key={lang} lang={lang === 'zh' ? 'zh-CN' : 'en'}
+            aria-pressed={current === lang} onClick={() => setLanguage(lang)}
+            className={`h-7 rounded-md px-2.5 text-xs font-medium transition-colors sm:px-4 ${
+              current === lang ? 'bg-stack-fire text-white' : 'text-gray-300 hover:text-stack-white'
+            }`}>
+            {lang === 'zh' ? '简体中文' : 'English'}
+          </button>
+        ))}
+      </div>
+    </SettingRow>
+  );
+}
 
 export function SettingsPage() {
   const qc = useQueryClient();
@@ -447,6 +469,7 @@ export function SettingsPage() {
     qc.invalidateQueries({ queryKey: packQueryKeys.all });
     qc.invalidateQueries({ queryKey: libraryTreeKey });
     qc.invalidateQueries({ queryKey: ['watched-folders'] });
+    qc.invalidateQueries({ queryKey: ['studio'] });
     qc.invalidateQueries({ queryKey: ['folder-info'] });
   };
 
@@ -463,12 +486,12 @@ export function SettingsPage() {
 
         {/* Header */}
         <div className="mb-8 flex items-center justify-between">
-          <h2 className="text-2xl font-bold text-stack-white">Settings</h2>
-          {saving && <div className="text-xs text-gray-400">Saving...</div>}
+          <h2 className="text-2xl font-bold text-stack-white">{tr("Settings")}</h2>
+          {saving && <div className="text-xs text-gray-400">{tr("Saving...")}</div>}
         </div>
 
         {/* ── Watched Folders ── */}
-        <SettingSection title="Watched Folders">
+        <SettingSection title={tr("Watched Folders")}>
           <div className="mb-3 flex gap-2">
             <Button
               variant="secondary"
@@ -476,13 +499,13 @@ export function SettingsPage() {
               icon={<Refresh size={14} variant="Linear" color="currentColor" />}
               onClick={async () => { await libraryService.runReconciliation(); invalidateAll(); }}
             >
-              Re-scan all
+              {tr("Re-scan all")}
             </Button>
           </div>
 
           {folders.length === 0 ? (
             <div className="rounded-md border border-dashed border-gray-700 p-6 text-center text-sm text-gray-500">
-              No folders watched yet. Add one from the sidebar.
+              {tr('Monitor note')}
             </div>
           ) : (
             <div className="grid gap-2 sm:grid-cols-2">
@@ -495,12 +518,12 @@ export function SettingsPage() {
 
         {/* ── Application Preferences ── */}
         <SettingSection
-          title="Application Preferences"
-          description="Controls how Stack behaves at the system level."
+          title={tr("Application Preferences")}
+          description={tr("Controls how Stack behaves at the system level.")}
         >
           <SettingRow
-            label="Launch Stack at startup"
-            description="Automatically open Stack when you log in to your Mac."
+            label={tr("Launch Stack at startup")}
+            description={tr("Automatically open Stack when you log in to your Mac.")}
           >
             <Toggle
               checked={settings.launchAtStartup}
@@ -508,8 +531,8 @@ export function SettingsPage() {
             />
           </SettingRow>
           <SettingRow
-            label="Confirm before removing a folder"
-            description="Show a confirmation dialog when removing a watched folder."
+            label={tr("Confirm before removing a folder")}
+            description={tr("Show a confirmation dialog when removing a watched folder.")}
           >
             <Toggle
               checked={settings.confirmFolderRemoval}
@@ -523,12 +546,12 @@ export function SettingsPage() {
 
         {/* ── Playback ── */}
         <SettingSection
-          title="Playback"
-          description="Controls for audio preview behaviour."
+          title={tr("Playback")}
+          description={tr("Controls for audio preview behaviour.")}
         >
           <SettingRow
-            label="Default volume"
-            description="Starting volume level for audio previews."
+            label={tr("Default volume")}
+            description={tr("Starting volume level for audio previews.")}
           >
             <VolumeSlider
               value={settings.defaultVolume}
@@ -540,8 +563,8 @@ export function SettingsPage() {
             />
           </SettingRow>
           <SettingRow
-            label="Auto-play next"
-            description="Automatically play the next track when the current one ends."
+            label={tr("Auto-play next")}
+            description={tr("Automatically play the next track when the current one ends.")}
           >
             <Toggle
               checked={settings.autoPlayNext}
@@ -552,21 +575,22 @@ export function SettingsPage() {
 
         {/* ── Theme ── */}
         <SettingSection
-          title="Theme"
-          description="Pick a preset or choose your own accent. Applies to the entire app."
+          title={tr("Theme")}
+          description={tr("Pick a preset or choose your own accent. Applies to the entire app.")}
         >
           <ThemeSettings settings={settings} onChange={updateAndSave} />
         </SettingSection>
 
         {/* ── Appearance ── */}
         <SettingSection
-          title="Appearance"
-          description="How big the interface is, and what's shown in the asset list."
+          title={tr("Appearance")}
+          description={tr("How big the interface is, and what's shown in the asset list.")}
         >
+          <InterfaceLanguage />
           <ZoomSetting />
           <SettingRow
-            label="Show Plugins in sidebar"
-            description="Display the Plugins section in the left sidebar navigation."
+            label={tr("Show Plugins in sidebar")}
+            description={tr("Display the Plugins section in the left sidebar navigation.")}
           >
             <Toggle
               checked={showPluginsNav}
@@ -574,8 +598,8 @@ export function SettingsPage() {
             />
           </SettingRow>
           <SettingRow
-            label="Show Projects in sidebar"
-            description="Display the Projects section in the left sidebar navigation."
+            label={tr("Show Projects in sidebar")}
+            description={tr("Display the Projects section in the left sidebar navigation.")}
           >
             <Toggle
               checked={showProjectsNav}
@@ -583,8 +607,8 @@ export function SettingsPage() {
             />
           </SettingRow>
           <SettingRow
-            label="Show Splice in sidebar"
-            description="Display the Splice section in the left sidebar navigation."
+            label={tr("Show Splice in sidebar")}
+            description={tr("Display the Splice section in the left sidebar navigation.")}
           >
             <Toggle
               checked={showSpliceNav}
@@ -592,8 +616,8 @@ export function SettingsPage() {
             />
           </SettingRow>
           <SettingRow
-            label="Compact list view"
-            description="Denser rows without the category line — see more samples at once. Right-click the column header to toggle individual columns."
+            label={tr("Compact list view")}
+            description={tr("Denser rows without the category line — see more samples at once. Right-click the column header to toggle individual columns.")}
           >
             <Toggle
               checked={settings.compactList}
@@ -601,8 +625,8 @@ export function SettingsPage() {
             />
           </SettingRow>
           <SettingRow
-            label="Show waveform"
-            description="Display the waveform visualiser in the player bar."
+            label={tr("Show waveform")}
+            description={tr("Display the waveform visualiser in the player bar.")}
           >
             <Toggle
               checked={settings.showWaveform}
@@ -610,8 +634,8 @@ export function SettingsPage() {
             />
           </SettingRow>
           <SettingRow
-            label="Show BPM badge"
-            description="Display the BPM tag on each asset row."
+            label={tr("Show BPM badge")}
+            description={tr("Display the BPM tag on each asset row.")}
           >
             <Toggle
               checked={settings.showBpmBadge}
@@ -619,8 +643,8 @@ export function SettingsPage() {
             />
           </SettingRow>
           <SettingRow
-            label="Show key badge"
-            description="Display the musical key tag on each asset row."
+            label={tr("Show key badge")}
+            description={tr("Display the musical key tag on each asset row.")}
           >
             <Toggle
               checked={settings.showKeyBadge}
@@ -628,8 +652,8 @@ export function SettingsPage() {
             />
           </SettingRow>
           <SettingRow
-            label="Sticky toolbar in browser"
-            description="Keep the filter toolbar and column header pinned when scrolling inside a pack or folder."
+            label={tr("Sticky toolbar in browser")}
+            description={tr("Keep the filter toolbar and column header pinned when scrolling inside a pack or folder.")}
           >
             <Toggle
               checked={settings.stickyToolbar}
@@ -637,8 +661,8 @@ export function SettingsPage() {
             />
           </SettingRow>
           <SettingRow
-            label="Show Playground pill"
-            description="Show Playground badge in sidebar while using virtual folder organization."
+            label={tr("Show Playground pill")}
+            description={tr("Show Playground badge in sidebar while using virtual folder organization.")}
           >
             <Toggle
               checked={settings.showPlaygroundBadge}
@@ -646,8 +670,8 @@ export function SettingsPage() {
             />
           </SettingRow>
           <SettingRow
-            label="Enable Playground mode"
-            description="Safe virtual folder organization. Turning this off enables real file moves on disk."
+            label={tr("Enable Playground mode")}
+            description={tr("Safe virtual folder organization. Turning this off enables real file moves on disk.")}
           >
             <Toggle
               checked={settings.enablePlaygroundMode}
@@ -658,28 +682,28 @@ export function SettingsPage() {
 
         {/* ── Labels ── */}
         <SettingSection
-          title="Labels"
-          description="A label is a colour plus a tag. Renaming or deleting one here reaches every sample carrying it."
+          title={tr("Labels")}
+          description={tr("A label is a colour plus a tag. Renaming or deleting one here reaches every sample carrying it.")}
         >
           <LabelSettings />
         </SettingSection>
 
         {/* ── Plugins ── */}
         <SettingSection
-          title="Plugins"
-          description="Standard VST, VST3, AU, CLAP and AAX locations are scanned automatically."
+          title={tr("Plugins")}
+          description={tr("Standard VST, VST3, AU, CLAP and AAX locations are scanned automatically.")}
         >
           <PluginFolderSettings />
         </SettingSection>
 
         {/* ── Library ── */}
         <SettingSection
-          title="Library"
-          description="Controls how your sample library is indexed and maintained."
+          title={tr("Library")}
+          description={tr("Controls how your sample library is indexed and maintained.")}
         >
           <SettingRow
-            label="Watch for file changes"
-            description="Automatically re-index files when they are added, moved, or deleted."
+            label={tr("Watch for file changes")}
+            description={tr("Automatically re-index files when they are added, moved, or deleted.")}
           >
             <Toggle
               checked={settings.watchForChanges}
@@ -687,8 +711,8 @@ export function SettingsPage() {
             />
           </SettingRow>
           <SettingRow
-            label="Analyse audio in background"
-            description="Generate waveforms and extract BPM/key data after indexing."
+            label={tr("Analyse audio in background")}
+            description={tr("Generate waveforms and extract BPM/key data after indexing.")}
           >
             <Toggle
               checked={settings.analyzeAudioInBackground}
@@ -696,27 +720,27 @@ export function SettingsPage() {
             />
           </SettingRow>
           <SettingRow
-            label="Indexer threads"
-            description={`Parallel workers for scanning. Your machine has ${navigator.hardwareConcurrency ?? '?'} logical cores. For large libraries (100k+ files) use half your core count to avoid DB contention.`}
+            label={tr("Indexer threads")}
+            description={tr("Parallel workers for scanning. Your machine has {0} logical cores. For large libraries (100k+ files) use half your core count to avoid DB contention.", navigator.hardwareConcurrency ?? '?')}
           >
             <Select
               value={settings.indexerConcurrency}
               options={[1, 2, 4, 6, 8, 12, 16, 24, 32].map((n) => ({
                 value: n,
                 label: n === navigator.hardwareConcurrency
-                  ? `${n} threads (max)`
-                  : `${n} threads`,
+                  ? tr("{0} threads (max)", n)
+                  : tr("{0} threads", n),
               }))}
               onChange={(v) => updateAndSave({ indexerConcurrency: Number(v) })}
             />
           </SettingRow>
           <SettingRow
-            label="Results per page"
-            description="How many assets to show per page in the browser."
+            label={tr("Results per page")}
+            description={tr("How many assets to show per page in the browser.")}
           >
             <Select
               value={settings.pageSize}
-              options={[50, 100, 200, 500].map((n) => ({ value: n, label: `${n} per page` }))}
+              options={[50, 100, 200, 500].map((n) => ({ value: n, label: tr("{0} per page", n) }))}
               onChange={(v) => updateAndSave({ pageSize: Number(v) })}
             />
           </SettingRow>
@@ -726,9 +750,9 @@ export function SettingsPage() {
         <AudioDiagnostics />
 
         {/* ── About ── */}
-        <SettingSection title="About">
+        <SettingSection title={tr("About")}>
           <div className="rounded-md border border-gray-700 bg-gray-800 p-4 text-sm text-gray-300 space-y-2">
-            <div><span className="text-gray-500">Version </span><span className="mono">{appVersion ? versionLabel(appVersion) : '—'}</span></div>
+            <div><span className="text-gray-500">{tr("Version")} </span><span className="mono">{appVersion ? versionLabel(appVersion) : '—'}</span></div>
             <div><span className="text-gray-500">Stack </span><span className="mono">Tauri 2 · React 18 · SQLite · Rust</span></div>
             <div className="pt-2">
               <Button
@@ -736,7 +760,7 @@ export function SettingsPage() {
                 size="sm"
                 onClick={() => window.dispatchEvent(new Event('stack:open-onboarding'))}
               >
-                Open onboarding
+                {tr("Open onboarding")}
               </Button>
             </div>
             <div className="pt-2">
@@ -747,7 +771,7 @@ export function SettingsPage() {
                 className="inline-flex items-center gap-2 text-stack-fire hover:text-stack-fire-hover transition-colors"
               >
                 <HeartAdd size={14} color="currentColor" variant="Bulk" aria-hidden />
-                <span>Buy me a coffee</span>
+                <span>{tr("Buy me a coffee")}</span>
               </a>
             </div>
           </div>
@@ -758,12 +782,12 @@ export function SettingsPage() {
       {confirmDisablePlaygroundOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
           <div className="w-full max-w-lg rounded-xl border border-gray-700 bg-gray-900 p-5 shadow-2xl">
-            <h3 className="text-base font-semibold text-stack-white">Disable Playground mode?</h3>
+            <h3 className="text-base font-semibold text-stack-white">{tr("Disable Playground mode?")}</h3>
             <p className="mt-2 text-sm text-gray-300">
-              Turning Playground off means drag/reorder will move real folders on disk.
+              {tr("Turning Playground off means drag/reorder will move real folders on disk.")}
             </p>
             <p className="mt-1 text-sm text-gray-400">
-              This can permanently change your actual sample-pack structure.
+              {tr("This can permanently change your actual sample-pack structure.")}
             </p>
             <div className="mt-5 flex justify-end gap-2">
               <Button
@@ -771,7 +795,7 @@ export function SettingsPage() {
                 size="sm"
                 onClick={() => setConfirmDisablePlaygroundOpen(false)}
               >
-                Cancel
+                {tr("Cancel")}
               </Button>
               <Button
                 variant="primary"
@@ -781,7 +805,7 @@ export function SettingsPage() {
                   updateAndSave({ enablePlaygroundMode: false });
                 }}
               >
-                Disable Playground
+                {tr("Disable Playground")}
               </Button>
             </div>
           </div>

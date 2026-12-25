@@ -7,6 +7,7 @@ pub mod models;
 pub mod search;
 pub mod server;
 pub mod state;
+pub mod studio;
 
 #[cfg(target_os = "macos")]
 use tauri::menu::{AboutMetadata, CheckMenuItem, Menu, MenuBuilder, MenuItem, SubmenuBuilder};
@@ -72,39 +73,40 @@ fn toggle_overlay(app: &tauri::AppHandle) {
 }
 
 #[cfg(target_os = "macos")]
-fn build_macos_menu<R: Runtime, M: Manager<R>>(manager: &M) -> tauri::Result<Menu<R>> {
-    let app_menu = SubmenuBuilder::new(manager, "Stack")
-        .about(Some(AboutMetadata {
-            name: Some("Stack".into()),
+fn build_macos_menu<R: Runtime, M: Manager<R>>(manager: &M, english: bool) -> tauri::Result<Menu<R>> {
+    let tr = |en: &'static str, zh: &'static str| if english { en } else { zh };
+    let app_menu = SubmenuBuilder::new(manager, "Stack Studio")
+        .about_with_text(tr("About Stack Studio", "关于 Stack Studio"), Some(AboutMetadata {
+            name: Some("Stack Studio".into()),
             version: Some(env!("CARGO_PKG_VERSION").into()),
-            short_version: Some("Desktop".into()),
+            short_version: Some(tr("Desktop", "桌面版").into()),
             copyright: Some("Copyright 2026 Swendl".into()),
-            website: Some("https://swendl.com".into()),
-            website_label: Some("swendl.com".into()),
-            credits: Some(
-                "Stack is a local-first sample manager for producers.\n\
+            website: Some("https://github.com/BADtoBad/stack-desktop".into()),
+            website_label: Some("Stack Studio".into()),
+            credits: Some(if english {
+                "Stack Studio · Local sound effects library, based on Stack.\n\
                  Organize samples, MIDI and presets with fast search and musical filters."
-                    .into(),
+            } else { "Stack Studio · 本地音效库，基于 Stack 构建。支持管理和搜索采样、MIDI 与预设。" }.into(),
             ),
             icon: manager.app_handle().default_window_icon().cloned(),
             ..Default::default()
         }))
         .separator()
-        .hide()
-        .hide_others()
-        .show_all()
+        .hide_with_text(tr("Hide Stack Studio", "隐藏 Stack Studio"))
+        .hide_others_with_text(tr("Hide Others", "隐藏其他"))
+        .show_all_with_text(tr("Show All", "全部显示"))
         .separator()
-        .quit()
+        .quit_with_text(tr("Quit Stack Studio", "退出 Stack Studio"))
         .build()?;
 
-    let file_menu = SubmenuBuilder::new(manager, "File")
-        .close_window_with_text("Close Window")
+    let file_menu = SubmenuBuilder::new(manager, tr("File", "文件"))
+        .close_window_with_text(tr("Close Window", "关闭窗口"))
         .build()?;
 
     let nav_browser = CheckMenuItem::with_id(
         manager,
         "navigate.browser",
-        "Browser",
+        tr("Browser", "全部音效"),
         true,
         true,
         Some("CmdOrCtrl+1"),
@@ -112,7 +114,7 @@ fn build_macos_menu<R: Runtime, M: Manager<R>>(manager: &M) -> tauri::Result<Men
     let nav_packs = CheckMenuItem::with_id(
         manager,
         "navigate.packs",
-        "Packs",
+        tr("Packs", "素材包"),
         true,
         false,
         Some("CmdOrCtrl+2"),
@@ -120,7 +122,7 @@ fn build_macos_menu<R: Runtime, M: Manager<R>>(manager: &M) -> tauri::Result<Men
     let nav_favorites = CheckMenuItem::with_id(
         manager,
         "navigate.favorites",
-        "Favorites",
+        tr("Favorites", "我的收藏"),
         true,
         false,
         Some("CmdOrCtrl+3"),
@@ -128,7 +130,7 @@ fn build_macos_menu<R: Runtime, M: Manager<R>>(manager: &M) -> tauri::Result<Men
     let nav_presets = CheckMenuItem::with_id(
         manager,
         "navigate.presets",
-        "Presets",
+        tr("Presets", "预设"),
         true,
         false,
         Some("CmdOrCtrl+4"),
@@ -144,7 +146,7 @@ fn build_macos_menu<R: Runtime, M: Manager<R>>(manager: &M) -> tauri::Result<Men
     let nav_plugins = CheckMenuItem::with_id(
         manager,
         "navigate.plugins",
-        "Plugins",
+        tr("Plugins", "插件"),
         true,
         false,
         Some("CmdOrCtrl+6"),
@@ -152,12 +154,12 @@ fn build_macos_menu<R: Runtime, M: Manager<R>>(manager: &M) -> tauri::Result<Men
     let nav_settings = CheckMenuItem::with_id(
         manager,
         "navigate.settings",
-        "Settings",
+        tr("Settings", "设置"),
         true,
         false,
         Some("CmdOrCtrl+,"),
     )?;
-    let navigate_menu = SubmenuBuilder::new(manager, "Navigate")
+    let navigate_menu = SubmenuBuilder::new(manager, tr("Navigate", "导航"))
         .item(&nav_browser)
         .item(&nav_packs)
         .item(&nav_favorites)
@@ -168,38 +170,38 @@ fn build_macos_menu<R: Runtime, M: Manager<R>>(manager: &M) -> tauri::Result<Men
         .item(&nav_settings)
         .build()?;
 
-    let edit_menu = SubmenuBuilder::new(manager, "Edit")
-        .undo()
-        .redo()
+    let edit_menu = SubmenuBuilder::new(manager, tr("Edit", "编辑"))
+        .undo_with_text(tr("Undo", "撤销"))
+        .redo_with_text(tr("Redo", "重做"))
         .separator()
-        .cut()
-        .copy()
-        .paste()
-        .select_all()
+        .cut_with_text(tr("Cut", "剪切"))
+        .copy_with_text(tr("Copy", "拷贝"))
+        .paste_with_text(tr("Paste", "粘贴"))
+        .select_all_with_text(tr("Select All", "全选"))
         .build()?;
 
-    let view_menu = SubmenuBuilder::new(manager, "View")
-        .fullscreen_with_text("Toggle Full Screen")
+    let view_menu = SubmenuBuilder::new(manager, tr("View", "显示"))
+        .fullscreen_with_text(tr("Toggle Full Screen", "切换全屏幕"))
         .build()?;
 
-    let window_menu = SubmenuBuilder::new(manager, "Window")
-        .minimize()
-        .maximize()
+    let window_menu = SubmenuBuilder::new(manager, tr("Window", "窗口"))
+        .minimize_with_text(tr("Minimize", "最小化"))
+        .maximize_with_text(tr("Zoom", "缩放"))
         .separator()
-        .close_window()
+        .close_window_with_text(tr("Close Window", "关闭窗口"))
         .build()?;
 
     let help_focus_search = MenuItem::with_id(
         manager,
         "help.focus_search",
-        "Focus Search",
+        tr("Focus Search", "聚焦搜索框"),
         true,
         Some("CmdOrCtrl+F"),
     )?;
-    let help_menu = SubmenuBuilder::new(manager, "Help")
+    let help_menu = SubmenuBuilder::new(manager, tr("Help", "帮助"))
         .item(&help_focus_search)
         .separator()
-        .text("help.learn_swendl", "Learn about Swendl")
+        .text("help.learn_swendl", tr("Learn about Swendl", "了解 Swendl"))
         .build()?;
 
     MenuBuilder::new(manager)
@@ -273,7 +275,6 @@ fn init_tracing(app: &tauri::AppHandle) {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
-        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
@@ -326,28 +327,6 @@ pub fn run() {
                 });
             }
 
-            // One-time repair of the cover-propagation bug: remove artwork
-            // copies that were pushed into descendant folders, and the Finder
-            // icons stamped alongside them.
-            {
-                let pool = state.db.clone();
-                let handle = app.handle().clone();
-                tauri::async_runtime::spawn(async move {
-                    let data_dir = match handle.path().app_data_dir() {
-                        Ok(d) => d,
-                        Err(_) => return,
-                    };
-                    let _ = tauri::async_runtime::spawn_blocking(move || {
-                        if crate::core::artwork_cleanup::needs_cleanup(&data_dir) {
-                            if let Err(e) = crate::core::artwork_cleanup::run(&pool, &data_dir) {
-                                tracing::warn!("artwork cleanup failed: {}", e);
-                            }
-                        }
-                    })
-                    .await;
-                });
-            }
-
             app.manage(state);
 
             // Expose the same UI + backend over HTTP so it can be opened in
@@ -380,9 +359,23 @@ pub fn run() {
 
             #[cfg(target_os = "macos")]
             {
-                let menu = build_macos_menu(app)?;
+                let menu = build_macos_menu(app, false)?;
                 app.set_menu(menu)?;
                 update_navigate_checks(app.handle(), "browser");
+                let handle = app.handle().clone();
+                app.listen("stack://menu-language", move |event| {
+                    let Ok((lang, page)) = serde_json::from_str::<(String, String)>(event.payload()) else {
+                        return;
+                    };
+                    let target = handle.clone();
+                    let _ = handle.run_on_main_thread(move || {
+                        if let Ok(menu) = build_macos_menu(&target, lang == "en") {
+                            if target.set_menu(menu).is_ok() {
+                                update_navigate_checks(&target, &page);
+                            }
+                        }
+                    });
+                });
                 let app_handle = app.handle().clone();
                 app.handle().listen("stack://active-page-changed", move |event| {
                     let trimmed = event.payload().trim_matches('"');
@@ -396,7 +389,7 @@ pub fn run() {
             {
                 let id = event.id().as_ref();
                 if id == "help.learn_swendl" {
-                    let _ = app.opener().open_url("https://swendl.com", None::<&str>);
+                    let _ = app.opener().open_url("https://github.com/BADtoBad/stack-desktop", None::<&str>);
                 } else if id == "help.focus_search" {
                     let _ = app.emit("stack://menu-focus-search", ());
                 } else if let Some(page) = id.strip_prefix("navigate.") {
@@ -408,6 +401,7 @@ pub fn run() {
             let _ = (app, event);
         })
         .invoke_handler(tauri::generate_handler![
+            studio::studio_command,
             commands::library_commands::scan_folder,
             commands::library_commands::add_watched_folder,
             commands::library_commands::add_project_folder,
@@ -426,6 +420,8 @@ pub fn run() {
             commands::library_commands::move_library_folder,
             commands::asset_commands::search_assets,
             commands::asset_commands::get_asset,
+            commands::artwork::get_asset_cover,
+            commands::artwork::get_shared_pack_cover,
             commands::asset_commands::asset_exists,
             commands::asset_commands::toggle_favorite,
             commands::asset_commands::add_tag,

@@ -1,10 +1,14 @@
+import { DaylightIcon, ConnectorIcon } from '../ui/StudioIcons';
+import { isTauri } from '../../lib/tauri-core';
+import { show } from '../../studio/api';
+import { tr } from '../../studio/i18n';
 import { useUiStore } from '../../stores/uiStore';
 import { useFilterStore } from '../../stores/filterStore';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Setting2, Sun, Moon, HamburgerMenu } from '../ui/icons';
+import { Setting2, Moon, HamburgerMenu } from '../ui/icons';
 import { FolderPicker } from '../library/FolderPicker';
-import { UpdateBadge } from './UpdateBadge';
+
 import { isMacDesktop, MAC_TRAFFIC_LIGHTS_END } from '../../utils/platform';
 import { SmartSearch } from '../browser/SmartSearch';
 import { useSearch } from '../../hooks/useSearch';
@@ -61,7 +65,7 @@ export function TitleBar() {
   };
 
   return (
-    <div className="relative flex h-12 shrink-0 items-center gap-2 border-b border-gray-700 bg-gray-900 px-2 md:grid md:grid-cols-[1fr_auto_1fr] md:gap-3 md:px-4">
+    <div data-studio-titlebar="" data-native-mac={isMacDesktop} className="relative flex h-12 shrink-0 items-center gap-2 border-b border-gray-700 bg-gray-900 px-2 md:grid md:grid-cols-[1fr_auto_1fr] md:gap-2 md:px-4">
       {/* Full-width drag layer under controls (Chrome-style pattern) */}
       <div
         data-tauri-drag-region
@@ -84,8 +88,8 @@ export function TitleBar() {
       >
         <button
           onClick={toggleMobileNav}
-          className="no-drag pointer-events-auto flex h-10 w-10 items-center justify-center rounded-lg text-gray-300 transition-colors hover:bg-gray-800 hover:text-stack-white md:hidden"
-          aria-label="Open navigation"
+          className="no-drag pointer-events-auto flex h-10 w-10 items-center justify-center rounded-md text-gray-300 transition-colors hover:bg-gray-800 hover:text-stack-white md:hidden"
+          aria-label={tr("Open navigation")}
         >
           <HamburgerMenu size={20} color="currentColor" variant="Linear" />
         </button>
@@ -95,54 +99,57 @@ export function TitleBar() {
       <div className="pointer-events-none z-10 flex min-w-0 flex-1 justify-center md:flex-none">
         <SmartSearch
           id="global-search"
-          className="no-drag pointer-events-auto w-full md:w-[min(640px,52vw)]"
+          className="st-global-search no-drag pointer-events-auto w-full md:w-[min(620px,48vw)]"
           value={draft}
           onChange={(next) => {
             setDraft(next);
-            setPathPrefix(null);
-            if (activePage !== 'browser') setActivePage('browser');
+            if (['settings','pack'].includes(activePage)) { setPathPrefix(null); setActivePage('browser'); }
           }}
         />
       </div>
 
       {/* Add folder + Theme + Settings — right */}
       <div className="pointer-events-none z-10 flex shrink-0 items-center justify-end">
-        <div className="no-drag pointer-events-auto flex items-center gap-1 md:gap-3">
+        <div className="st-tools no-drag pointer-events-auto flex items-center gap-1 md:gap-2">
           {/* Updates, folder picking and the theme flip all need room the
               phone layout does not have. The first two are desktop-only
               anyway (native dialog / updater plugin), and the theme lives in
               Settings → Appearance, so none of them is lost. */}
-          <div className="hidden md:flex md:items-center md:gap-3">
-            <UpdateBadge />
-            <FolderPicker />
+          <div className="hidden md:flex md:items-center md:gap-2">
+
+            <FolderPicker toolbar />
           </div>
+          {isTauri && <button className="st-tool" data-action="mcp" title={tr('MCP 与操作记录')}
+            aria-label={tr('MCP 与操作记录')} aria-haspopup="dialog" onClick={() => show({ mode: 'mcp' })}>
+            <ConnectorIcon />
+          </button>}
           <button
             onClick={toggleTheme}
             disabled={!settings}
-            className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-gray-800 hover:text-stack-white disabled:opacity-40 md:flex"
-            aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-            title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+            className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-gray-800 hover:text-stack-white disabled:opacity-40 md:flex"
+            aria-label={theme === 'dark' ? tr("Switch to light theme") : tr("Switch to dark theme")}
+            title={theme === 'dark' ? tr("Switch to light theme") : tr("Switch to dark theme")}
           >
             {theme === 'dark' ? (
-              <Sun size={18} color="currentColor" variant="Linear" />
+              <DaylightIcon />
             ) : (
-              <Moon size={18} color="currentColor" variant="Linear" />
+              <Moon size={16} color="currentColor" variant="Linear" />
             )}
           </button>
           <button
             onClick={() =>
               setActivePage(settingsActive ? 'browser' : 'settings')
             }
-            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-colors md:h-8 md:w-8 ${
+            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-md transition-colors md:h-7 md:w-7 ${
               settingsActive
                 ? 'bg-stack-fire/10 text-stack-fire'
                 : 'text-gray-400 hover:bg-gray-800 hover:text-stack-white'
             }`}
-            aria-label="Settings"
-            title="Settings"
+            aria-label={tr("Settings")}
+            title={tr("Settings")}
           >
             <Setting2
-              size={18}
+              size={16}
               color="currentColor"
               variant={settingsActive ? 'Bulk' : 'Linear'}
             />
