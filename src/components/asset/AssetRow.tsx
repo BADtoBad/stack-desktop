@@ -18,6 +18,7 @@ import { Checkbox } from "../ui/Checkbox";
 import { WaveformViewer } from "./WaveformViewer";
 import { MidiViewer } from "./MidiViewer";
 import { DawBadge } from "./DawBadge";
+import { editorEngine } from "../../services/editorEngine";
 import { PlaybackGlyph } from "../ui/PlaybackGlyph";
 import { PackCover } from "./PackCover";
 import { DawIcon, hasDawIcon } from "./DawIcon";
@@ -98,12 +99,12 @@ export const AssetRow = memo(function AssetRow({
   const hasPreview = showWaveform && viewType !== 'preset' && viewType !== 'project';
   // The preview canvas owns time updates. Only the outgoing and incoming rows
   // need to change their styling when playback switches files.
-  const { isActive, isActivePlaying, play, stop, resume } = usePlayerStore(
+  const { isActive, isActivePlaying, play, pause, resume } = usePlayerStore(
     useShallow((s) => ({
       isActive: s.currentAsset?.id === asset.id,
       isActivePlaying: s.currentAsset?.id === asset.id && s.isPlaying,
       play: s.play,
-      stop: s.stop,
+      pause: s.pause,
       resume: s.resume,
     })),
   );
@@ -134,48 +135,40 @@ export const AssetRow = memo(function AssetRow({
 
   // Start (or seek) this row at a 0–1 position along its length.
   const playFrom = (fraction: number) => {
-    if (isActive) {
-      const { seekTo, duration: d } = usePlayerStore.getState();
-      if (seekTo && d > 0) seekTo(fraction * d);
-      if (!isActivePlaying) resume();
+    const state = usePlayerStore.getState();
+    const active = state.currentAsset?.id === asset.id;
+    const duration = (active && state.duration) || (asset.durationMs ?? 0) / 1000;
+    const offset = fraction * duration;
+
+    if (asset.type === "sample" && isEditorOpen) {
+      // The editor owns the output. Carry the fraction across an async load.
+      if (active && editorEngine.loadedPath === asset.path) {
+        void editorEngine.play(fraction * editorEngine.duration);
+      } else {
+        openEditor(asset.id, fraction);
+      }
       return;
     }
-    const isEdited = isEditorOpen && asset.type === "sample";
-    if (isEdited) {
-      openEditor(asset.id);
+
+    if (active && state.isPlaying && state.seekTo && duration > 0) {
+      state.seekTo(offset);
+      state.setCurrentTime(offset);
+      return;
     }
-    const totalSec = asset.durationMs ? asset.durationMs / 1000 : 0;
-    const offsetSec = totalSec > 0 ? fraction * totalSec : 0;
-    if (asset.type === "sample" && !isEdited) {
-      // Fire audio immediately like arrow keys do, before React state update
-      audioEngine.playBuffer(asset.path, offsetSec);
-    }
-    play(asset, offsetSec);
+    // A paused waveform is an explicit start at the pointer, not a resume.
+    if (asset.type === "sample") audioEngine.playBuffer(asset.path, offset);
+    play(asset, offset);
     onPreview?.(asset);
   };
 
   const toggleRowPlayback = () => {
-    if (isActive) {
-      isActivePlaying ? stop() : resume();
-    } else {
-      playFrom(0);
-    }
+    if (!isActive) playFrom(0);
+    else if (isActivePlaying) pause();
+    else resume();
   };
 
   const togglePlay = (e: React.MouseEvent) => {
     e.stopPropagation();
-    toggleRowPlayback();
-  };
-
-  // Whole row is clickable: plain click auditions, modifier clicks only select.
-  const lastRowClickRef = useRef(0);
-  const handleRowClick = (e: React.MouseEvent) => {
-    onRowClick?.(index, e);
-    if (e.metaKey || e.ctrlKey || e.shiftKey || !canPlay) return;
-    // Second click of a double-click: keep playing and let onDoubleClick open details.
-    const now = performance.now();
-    if (now - lastRowClickRef.current < 300) return;
-    lastRowClickRef.current = now;
     toggleRowPlayback();
   };
 
@@ -359,9 +352,8 @@ export const AssetRow = memo(function AssetRow({
     ...(canPlay
       ? [
           {
-            label: isActivePlaying ? tr("Stop") : isActive ? tr("Resume") : tr("Play"),
-            onSelect: () =>
-              togglePlay({ stopPropagation: () => {} } as React.MouseEvent),
+            label: isActivePlaying ? tr("Pause") : isActive ? tr("Resume") : tr("Play"),
+            onSelect: toggleRowPlayback,
           },
         ]
       : []),
@@ -446,8 +438,6 @@ export const AssetRow = memo(function AssetRow({
   return (
     <div
       className={`group st-asset flex items-center px-2 sm:px-3 ${
-        canPlay ? "cursor-pointer" : ""
-      } ${
         isLast ? "" : "st-divider"
       } ${
         isActivePlaying
@@ -481,37 +471,14 @@ export const AssetRow = memo(function AssetRow({
             console.error("drag-out failed", err);
           });
       }}
-      // Audition on PRESS, not on release.
-      //
-      // A click is delivered to whatever sits under the pointer when the
-      // button comes back up. Anything that changes the height of what is
-      // above this list between press and release — a header that renders
-      // only while not loading, a hero appearing — slides every row, and the
-      // click lands on the neighbour of the one that was aimed at. That is
-      // the "it registered on the wrong sample" report, and no amount of
-      // care inside the row can fix it, because by then the event has already
-      // been addressed to the wrong element.
-      //
-      // Acting on pointerdown removes the window entirely: the row that was
-      // under the pointer when it went down is the row that responds. It also
-      // takes the press-to-release time out of the perceived latency, which
-      // is how hardware samplers have always behaved.
+      // Rows only select. Playback belongs to the button and the waveform,
+      // independent of their translated accessible labels.
       onPointerDown={(e) => {
-        if (e.button !== 0) return;
-        // Let the row's own controls — play, favourite, checkbox, menu —
-        // handle their own presses.
-        if ((e.target as HTMLElement).closest('button,input,a,[role="slider"]')) return;
-        // The waveform owns where it was pressed, and has already started the
-        // sample from there. Auditioning from the top as well is the second
-        // sound in issue #15. Select the row and stop — the audition has
-        // happened, it just did not happen here.
-        if ((e.target as HTMLElement).closest('canvas[aria-label="Waveform"]')) {
-          onRowClick?.(index, e);
-          return;
-        }
-        handleRowClick(e);
+        if (e.button !== 0 || (e.target as Element).closest('button,input,a,[role="slider"]')) return;
+        onRowClick?.(index, e);
       }}
-      onDoubleClick={() => {
+      onDoubleClick={(e) => {
+        if ((e.target as Element).closest('button,input,a,canvas,[role="slider"]')) return;
         if (asset.type === "project") {
           openProjectTimeline();
           return;
@@ -594,7 +561,7 @@ export const AssetRow = memo(function AssetRow({
                 ? "text-stack-fire"
                 : "text-gray-300 group-hover:text-stack-white"
             }`}
-            aria-label={isActivePlaying ? tr("Stop") : tr("Play")}
+            aria-label={isActivePlaying ? tr("Pause") : tr("Play")}
           >
             <PlaybackGlyph playing={isActivePlaying} />
           </button>

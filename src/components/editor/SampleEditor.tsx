@@ -44,7 +44,7 @@ export function SampleEditor() {
     editorEngine
       .load(asset.path)
       .then((ok) => {
-        if (!ok) return;
+        if (!ok || useUiStore.getState().editorAssetId !== asset.id) return;
         editorEngine.resetEdits();
         // Loop is the transport's setting, not the sample's: opening the
         // next sound keeps looping if the player bar says so (issue #16).
@@ -54,13 +54,14 @@ export function SampleEditor() {
         refreshSamples();
         // Editor-open workflow: whenever sample selection changes (arrow/click in table),
         // auto-preview once in editor so navigation always has audible feedback.
+        const offset = useUiStore.getState().editorStartFraction * editorEngine.duration;
         if (lastAutoPlayedIdRef.current !== asset.id) {
           lastAutoPlayedIdRef.current = asset.id;
-          usePlayerStore.getState().play(asset);
+          usePlayerStore.getState().play(asset, offset);
         }
 
         if (usePlayerStore.getState().isPlaying && !editorEngine.playing) {
-          editorEngine.play();
+          editorEngine.play(offset);
         }
       })
       .catch(() => {});

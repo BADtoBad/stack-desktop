@@ -1,12 +1,14 @@
-# Stack Studio 1.0.46 for macOS
+# Stack Studio 1.0.47 for macOS
 
-Browse packs by cover, narrow a search with multiple tags and preview a sound from its waveform. Switch the interface between English and Simplified Chinese in Settings. Your own tags, collection names and filenames keep their original spelling.
+Click a waveform to start at the pointer. Click again to jump to another point while the sound keeps playing. The play button now pauses and resumes at the same position. Clicking a filename opens details without interrupting playback.
+
+This fix works in both English and Simplified Chinese. Updating the app keeps your library, file paths, tags and collections in place.
 
 ![All sounds in light and dark themes, split diagonally across the orange playback waveform](docs/screenshots/all-sounds.jpg)
 
 ## Install on macOS
 
-Download **Stack-Studio-1.0.46-macOS.zip** and move **Stack Studio.app** to Applications. Quit any running version before replacing it. A new installation starts with an empty library. Use **Add folder** to index your audio.
+Download **Stack-Studio-1.0.47-macOS.zip** and move **Stack Studio.app** to Applications. Quit any running version before replacing it. A new installation starts with an empty library. Use **Add folder** to index your audio.
 
 Requires macOS 13 or later on Apple silicon or Intel. The app is ad hoc signed and has not been notarized by Apple.
 

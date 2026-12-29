@@ -80,6 +80,7 @@ interface UiStore {
   browserViewMode: BrowserViewMode;
   detailAssetId: string | null;
   editorAssetId: string | null;
+  editorStartFraction: number;
   editorHeight: number;
   showPluginsNav: boolean;
   showProjectsNav: boolean;
@@ -95,7 +96,7 @@ interface UiStore {
   toggleDetail: (assetId: string) => void;
   openDetail: (assetId: string) => void;
   closeDetail: () => void;
-  openEditor: (assetId: string) => void;
+  openEditor: (assetId: string, startFraction?: number) => void;
   closeEditor: () => void;
   snapEditorHeight: () => void;
   setShowPluginsNav: (show: boolean) => void;
@@ -113,6 +114,7 @@ export const useUiStore = create<UiStore>((set) => ({
   browserViewMode: 'pack',
   detailAssetId: null,
   editorAssetId: null,
+  editorStartFraction: 0,
   editorHeight: loadEditorHeight(),
   showPluginsNav: loadNavVisibility(SHOW_PLUGINS_NAV_KEY, false),
   showProjectsNav: loadNavVisibility(SHOW_PROJECTS_NAV_KEY, false),
@@ -145,7 +147,7 @@ export const useUiStore = create<UiStore>((set) => ({
     set((s) => ({ detailAssetId: s.detailAssetId === assetId ? null : assetId })),
   openDetail: (assetId) => set({ detailAssetId: assetId }),
   closeDetail: () => set({ detailAssetId: null }),
-  openEditor: (assetId) => set({ editorAssetId: assetId }),
+  openEditor: (assetId, editorStartFraction = 0) => set({ editorAssetId: assetId, editorStartFraction }),
   closeEditor: () => set({ editorAssetId: null }),
   snapEditorHeight: () =>
     set((s) => {

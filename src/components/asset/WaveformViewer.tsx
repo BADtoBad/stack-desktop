@@ -35,25 +35,11 @@ export function WaveformViewer({
   // a layout — which, multiplied by every row a fling passes, is the
   // difference between a smooth list and a stuttering one.
 
-  /**
-   * Seek on PRESS, for the same reason the row auditions on press — and
-   * because doing it on release made one gesture into two sounds.
-   *
-   * The row around this canvas starts the sample from the top on
-   * `pointerdown`. Seeking here on `click` meant the press went up to the row
-   * and played from 0, and then the release played again from wherever the
-   * pointer was: issue #15, "sound plays once on click and again on release".
-   * The `stopPropagation` that used to sit here was on the click, which is far
-   * too late — by then the press had already bubbled and been acted on.
-   *
-   * Claiming the press instead fixes it and makes the waveform behave like
-   * every other control in the app. The row still gets its selection: the
-   * press is not stopped, and `AssetRow` recognises a press on a waveform and
-   * selects without auditioning.
-   */
+  // Handle the press once and let it bubble for selection only.
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (!onSeek || e.button !== 0) return;
+    if (!onSeek || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
     const rect = e.currentTarget.getBoundingClientRect();
+    if (rect.width <= 0) return;
     const fraction = (e.clientX - rect.left) / rect.width;
     onSeek(Math.max(0, Math.min(1, fraction)));
   };

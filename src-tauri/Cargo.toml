@@ -1,7 +1,7 @@
 [package]
 name = "stack"
 default-run = "stack"
-version = "1.0.46"
+version = "1.0.47"
 description = "Local sample library manager"
 authors = ["Stack"]
 edition = "2021"

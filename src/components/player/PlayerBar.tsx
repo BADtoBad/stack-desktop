@@ -36,7 +36,7 @@ export function PlayerBar() {
     : null;
   const isPlaying = usePlayerStore((s) => s.isPlaying);
   const resume = usePlayerStore((s) => s.resume);
-  const stop = usePlayerStore((s) => s.stop);
+  const pause = usePlayerStore((s) => s.pause);
   const clearCurrent = usePlayerStore((s) => s.clearCurrent);
   const loopOn = usePlayerStore((s) => s.loopOn);
   const setLoop = usePlayerStore((s) => s.setLoop);
@@ -238,14 +238,14 @@ export function PlayerBar() {
           </button>
 
           <button
-            onClick={() => (isPlaying ? stop() : resume())}
+            onClick={() => (isPlaying ? pause() : resume())}
             disabled={disabled}
             className={`flex h-11 w-11 items-center justify-center rounded-full transition-colors disabled:opacity-30 md:h-7 md:w-7 md:rounded ${
               isPlaying
                 ? "bg-stack-fire/15 text-stack-fire md:bg-transparent"
                 : "bg-gray-800 text-gray-300 hover:text-stack-white md:bg-transparent md:text-gray-400"
             }`}
-            aria-label={isPlaying ? tr("Stop") : tr("Play")}
+            aria-label={isPlaying ? tr("Pause") : tr("Play")}
           >
             <PlaybackGlyph playing={isPlaying} />
           </button>

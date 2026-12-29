@@ -520,12 +520,13 @@ export function AssetGrid({
         const rangeIds = assets.slice(from, to + 1).map((a) => a.id);
         selectRange(rangeIds);
       } else {
-        // Plain click — clear multi-selection, let normal single-select take over
+        // Move the keyboard anchor independently of the playing sample.
+        setSelectedIndexSync(index);
         if (selectedIds.size > 0) clearSelection();
         lastClickedIndexRef.current = index;
       }
     },
-    [assets, toggleId, selectRange, clearSelection, selectedIds.size],
+    [assets, toggleId, selectRange, clearSelection, selectedIds.size, setSelectedIndexSync],
   );
 
   const handleKeyDown = useCallback(

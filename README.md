@@ -2,7 +2,7 @@
 
 A local sound library for macOS. Find a transition, listen from any point in the waveform, and drag the sound into your timeline. Organize the same file in several collections without moving it on disk.
 
-**1.0.46** · macOS 13 or later · Apple silicon and Intel · [macOS releases](https://github.com/BADtoBad/stack-desktop/releases) · [Build from source](#build-from-source) · [MCP setup](#connect-an-mcp-client)
+**1.0.47** · macOS 13 or later · Apple silicon and Intel · [macOS releases](https://github.com/BADtoBad/stack-desktop/releases) · [Build from source](#build-from-source) · [MCP setup](#connect-an-mcp-client)
 
 ![All sounds in light and dark themes, split diagonally across the orange playback waveform](docs/screenshots/all-sounds.jpg)
 
@@ -22,7 +22,7 @@ Already have a library? Generate **Studio Sounds** using the instructions below 
 
 ## Preview before you place a sound
 
-Click a waveform to audition a transient or tail. Switch between 64 one-shots and 32 loops in the demo, or narrow your own library by instrument, genre and tags.
+Click anywhere on a waveform to play from that point. Click again to jump without pausing. Use the play button to pause and resume. Click the filename to view details without changing playback. Switch between 64 one-shots and 32 loops in the demo, or narrow your own library by instrument, genre and tags.
 
 ![One Shot filter with 64 results and Deep Rush playing in orange](docs/screenshots/browser.jpg)
 
